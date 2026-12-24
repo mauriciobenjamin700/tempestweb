@@ -122,7 +122,7 @@ app and you get four JSON endpoints for free:
 | Method | Route | Body | Response |
 |---|---|---|---|
 | `GET` | `/webpush/vapid-public-key` | — | `{"public_key": ...}` |
-| `POST` | `/webpush/subscribe` | the browser subscription | `{"ok": true}`, or **400** without `endpoint` |
+| `POST` | `/webpush/subscribe` | the browser subscription | `{"ok": true}`, or **400** without `endpoint` or with a [refused endpoint](#which-endpoints-the-server-accepts) |
 | `POST` | `/webpush/unsubscribe` | `{"endpoint": ...}` | `{"removed": true}` / `{"removed": false}`, or **400** without `endpoint` |
 | `POST` | `/webpush/send` | payload (`{"title","body"}`) | `{"sent": N, "total": M}` |
 
@@ -207,6 +207,79 @@ Piece by piece:
     framework — great for running in dev with zero config. In the app above we
     generate an **ephemeral** pair in that case, so subscriptions simply reset on
     each restart.
+
+### Which endpoints the server accepts
+
+The `endpoint` is a URL chosen by whoever subscribes, and it is **your server** that
+makes the request to it. So `WebPushService` checks the destination twice:
+
+- **On subscribe** (`add_subscription`, and the `subscribe` route with a **400**): the
+  URL has to be `https://`, carry no credentials, and its host cannot be `localhost`
+  or a non-public IP. No DNS lookup happens here, so it is safe to call from an
+  `async` route.
+- **On send** (`send`, `send_to_owner`, `broadcast`): the same check again, which also
+  covers subscriptions stored before it existed, plus resolving the name. **Every**
+  address in the answer has to be public, the connection goes to one of them, and
+  redirects are not followed.
+
+The browsers' push services (FCM, Mozilla, Apple and Windows) go through with nothing
+to configure. An endpoint refused on send becomes a `SendOutcome` with `ok=False`,
+`status_code=None` and the reason in `error`; the subscription **stays** in the store
+and the rest of the batch carries on.
+
+If you write your own routes, handle a refusal like a malformed body —
+`WebPushEndpointRefusedError` is a `ValueError`:
+
+```python
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+
+from tempestweb.server import (
+    VapidConfig,
+    WebPushEndpointRefusedError,
+    WebPushService,
+)
+
+app = FastAPI()
+service = WebPushService(VapidConfig.from_env())
+
+
+@app.post("/me/push")
+async def subscribe(subscription: dict[str, Any]) -> dict[str, bool]:
+    """Store the current user's subscription."""
+    try:
+        service.add_subscription("alice", subscription)
+    except WebPushEndpointRefusedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True}
+```
+
+??? note "Internal push service, local development and tests"
+    If your push service lives on a private network, turn on
+    `allow_private_networks`:
+
+    ```python
+    SERVICE = WebPushService(VAPID, allow_private_networks=True)
+    ```
+
+    It is **off** by default, and only makes sense when you trust everybody who can
+    subscribe. `https://`, a URL without credentials and no redirects still apply
+    with it on.
+
+    It is also the way out for tests with a made-up host: `https://push/e1` does not
+    exist in DNS, so the send reports the failure without calling your fake sender.
+
+    Two details for the less common setups:
+
+    - **Your own sender.** The check belongs to the service, so it runs before any
+      sender. One that accepts `requests_session` (by name or through `**kwargs`) is
+      handed the session that ties the connection to the checked address and ignores
+      redirects: forward it to `pywebpush.webpush`. A sender that posts with another
+      HTTP client decides for itself what to do with a 3xx.
+    - **Behind a proxy (`HTTPS_PROXY`).** Your server resolves the name, and the proxy
+      is asked for a tunnel to the IP address. A server without external DNS needs
+      `allow_private_networks=True`, which leaves resolution to the proxy.
 
 !!! info "A single `owner` keeps the router simple"
     The router files every subscription under one `owner` (default `"default"`),
@@ -371,6 +444,8 @@ In this guide you:
 - ✅ Mounted the `webpush_router` on a FastAPI app with `app.include_router(...)`.
 - ✅ Learned the four endpoints: `vapid-public-key`, `subscribe`, `unsubscribe`
   (scoped to the `owner`, **400** without `endpoint`) and `send`.
+- ✅ Saw that the server only sends to `https://` endpoints on public addresses, and
+  that `allow_private_networks=True` is the way out for an internal push service.
 - ✅ Subscribed the browser against the public key and sent the subscription for
   the server to store.
 - ✅ Fired a notification with `POST /webpush/send` (and saw `send_to_owner` /

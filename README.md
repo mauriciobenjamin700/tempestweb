@@ -275,6 +275,11 @@ The client subscribes with `native.notifications.subscribe(public_key)` and POST
 the subscription to `/webpush/subscribe`; `POST /webpush/send` pushes to it. See
 the runnable [`examples/webpush-server`](examples/webpush-server/server.py).
 
+The endpoint is a URL the subscriber chose, so the service only sends to `https://`
+endpoints that resolve to public addresses, and never follows a redirect; `subscribe`
+answers **400** to one it can already refuse. A push service on a private network
+needs `WebPushService(..., allow_private_networks=True)` (off by default).
+
 ## Computer vision (ONNX)
 
 ```bash

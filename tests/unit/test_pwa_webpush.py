@@ -24,6 +24,7 @@ import asyncio
 import base64
 import contextlib
 import json
+import socket
 import time
 from typing import Any
 
@@ -45,6 +46,21 @@ VAPID = VapidConfig(
     private_key="priv-key",
     subject="mailto:dev@example.com",
 )
+
+
+@pytest.fixture(autouse=True)
+def _push_host_is_public(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Resolve the made-up host ``push`` to a public address.
+
+    A send judges where its endpoint points before calling any sender, so the
+    host has to exist. What is refused is covered by ``test_webpush_egress.py``.
+    """
+    real = socket.getaddrinfo
+
+    def getaddrinfo(host: Any, *args: Any, **kwargs: Any) -> Any:
+        return real("93.184.216.34" if host == "push" else host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
 
 
 def _sub(endpoint: str) -> dict[str, Any]:

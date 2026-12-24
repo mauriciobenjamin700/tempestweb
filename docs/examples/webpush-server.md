@@ -121,7 +121,7 @@ FastAPI e ganha quatro endpoints JSON de graça:
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
 | `GET` | `/webpush/vapid-public-key` | — | `{"public_key": ...}` |
-| `POST` | `/webpush/subscribe` | assinatura do browser | `{"ok": true}`, ou **400** sem `endpoint` |
+| `POST` | `/webpush/subscribe` | assinatura do browser | `{"ok": true}`, ou **400** sem `endpoint` ou com um [endpoint recusado](#quais-endpoints-o-servidor-aceita) |
 | `POST` | `/webpush/unsubscribe` | `{"endpoint": ...}` | `{"removed": true}` / `{"removed": false}`, ou **400** sem `endpoint` |
 | `POST` | `/webpush/send` | payload (`{"title","body"}`) | `{"sent": N, "total": M}` |
 
@@ -206,6 +206,78 @@ Explicando peça por peça:
     para rodar em dev sem configurar nada. No exemplo acima, geramos um par
     **efêmero** nesse caso, então as assinaturas simplesmente resetam a cada
     restart.
+
+### Quais endpoints o servidor aceita
+
+O `endpoint` é uma URL escolhida por quem assina, e é o **seu servidor** que faz a
+requisição para ela. Por isso o `WebPushService` confere o destino em dois momentos:
+
+- **Na assinatura** (`add_subscription`, e a rota `subscribe` com **400**): a URL
+  precisa ser `https://`, não pode levar credenciais, e o host não pode ser
+  `localhost` nem um IP não público. Nenhuma consulta DNS acontece aqui, então dá
+  para chamar de uma rota `async`.
+- **No envio** (`send`, `send_to_owner`, `broadcast`): a mesma conferência de novo,
+  que vale também para assinaturas guardadas antes dela existir, mais a resolução
+  do nome. **Todos** os endereços da resposta precisam ser públicos, a conexão vai
+  para um deles, e redirecionamento não é seguido.
+
+Os serviços de push dos browsers (FCM, Mozilla, Apple e Windows) passam sem você
+configurar nada. Um endpoint recusado no envio vira um `SendOutcome` com `ok=False`,
+`status_code=None` e o motivo em `error`; a assinatura **continua** no armazenamento
+e o resto do lote segue normalmente.
+
+Se você escreve as próprias rotas, trate a recusa como trataria um corpo malformado —
+`WebPushEndpointRefusedError` é um `ValueError`:
+
+```python
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+
+from tempestweb.server import (
+    VapidConfig,
+    WebPushEndpointRefusedError,
+    WebPushService,
+)
+
+app = FastAPI()
+service = WebPushService(VapidConfig.from_env())
+
+
+@app.post("/me/push")
+async def subscribe(subscription: dict[str, Any]) -> dict[str, bool]:
+    """Guarda a assinatura do usuário atual."""
+    try:
+        service.add_subscription("alice", subscription)
+    except WebPushEndpointRefusedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True}
+```
+
+??? note "Serviço de push interno, desenvolvimento local e testes"
+    Se o seu serviço de push mora numa rede privada, ligue `allow_private_networks`:
+
+    ```python
+    SERVICE = WebPushService(VAPID, allow_private_networks=True)
+    ```
+
+    Ele vem **desligado**, e só faz sentido quando você confia em todo mundo que
+    pode assinar. `https://`, URL sem credenciais e nenhum redirecionamento
+    continuam valendo com ele ligado.
+
+    É também a saída para testes com host inventado: `https://push/e1` não existe no
+    DNS, então o envio reporta a falha sem chamar o seu sender falso.
+
+    Dois detalhes para quem foge do padrão:
+
+    - **Sender próprio.** A conferência é do serviço, então ela roda antes de
+      qualquer sender. O que aceita `requests_session` (pelo nome ou por `**kwargs`)
+      recebe a sessão que prende a conexão ao endereço conferido e ignora
+      redirecionamento: repasse-a ao `pywebpush.webpush`. Um sender que posta com
+      outro cliente HTTP decide sozinho o que fazer com um 3xx.
+    - **Atrás de um proxy (`HTTPS_PROXY`).** Quem resolve o nome é o seu servidor, e
+      o proxy recebe o túnel já para o endereço IP. Servidor sem DNS externo precisa
+      de `allow_private_networks=True`, que devolve a resolução ao proxy.
 
 !!! info "Um `owner` fixo mantém o roteador simples"
     O roteador arquiva toda assinatura sob um único `owner` (padrão `"default"`),
@@ -370,6 +442,8 @@ Neste guia você:
 - ✅ Montou o `webpush_router` num app FastAPI com `app.include_router(...)`.
 - ✅ Aprendeu os quatro endpoints: `vapid-public-key`, `subscribe`, `unsubscribe`
   (escopado ao `owner`, **400** sem `endpoint`) e `send`.
+- ✅ Viu que o servidor só envia para endpoints `https://` em endereços públicos, e
+  que `allow_private_networks=True` é a saída para um serviço de push interno.
 - ✅ Assinou o browser contra a chave pública e enviou a assinatura para o
   servidor guardar.
 - ✅ Disparou uma notificação com `POST /webpush/send` (e viu `send_to_owner` /

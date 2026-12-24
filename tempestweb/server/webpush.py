@@ -34,16 +34,34 @@ subscription was still good.
 Pruning by 410/404 is deliberately **not** scoped to an owner: the endpoint is
 dead for everybody who holds it. Removal driven by a *request* is scoped — see
 ``webpush_router``'s ``/unsubscribe``.
+
+**The subscriber chooses the endpoint, so it is treated as untrusted.**
+:meth:`WebPushService.add_subscription` refuses a URL that is not ``https``,
+carries credentials or spells an internal host; :meth:`WebPushService.send`
+checks the same again (the row may predate the check, or come from a store
+written elsewhere), resolves the name, refuses it unless every address is public,
+and connects to those addresses without following redirects. The check belongs to
+the service, so an injected sender is covered too. ``allow_private_networks`` is
+the way out for a push service on an internal network.
 """
 
 from __future__ import annotations
 
 import base64
+import inspect
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from typing import Any, Protocol
+
+from tempestweb.server._webpush_egress import (
+    endpoint_host,
+    guarded_session,
+    is_internal_host,
+    public_addresses,
+)
 
 #: A subscription's primary key is its push endpoint URL (globally unique).
 SubscriptionInfo = dict[str, Any]
@@ -255,7 +273,33 @@ class SendOutcome:
 
 #: A sender callable matching ``pywebpush.webpush``'s essential signature. It is
 #: injected so tests can mock it; production resolves the real ``pywebpush.webpush``.
+#: A sender that takes ``requests_session`` (by name or through ``**kwargs``) is
+#: handed the guarded session, and should forward it.
 WebPushSender = Callable[..., Any]
+
+
+def _takes_session(sender: WebPushSender) -> bool:
+    """Say whether a sender can be called with ``requests_session``.
+
+    ``pywebpush.webpush`` and a ``**kwargs`` wrapper around it can. A sender that
+    names every parameter and not this one would fail with a ``TypeError``, so it
+    is called without it.
+
+    Args:
+        sender: The sender about to be called.
+
+    Returns:
+        Whether the keyword is accepted; False when the callable does not expose
+        a signature.
+    """
+    try:
+        parameters = inspect.signature(sender).parameters
+    except (TypeError, ValueError):
+        return False
+    return "requests_session" in parameters or any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in parameters.values()
+    )
 
 
 def _status_of(response: Any) -> int | None:  # noqa: ANN401 - any sender's return
@@ -344,6 +388,14 @@ class WebPushError(Exception):
         self.status_code = status_code
 
 
+class WebPushEndpointRefusedError(WebPushError, ValueError):
+    """Raised when a push endpoint is not one the server will send to.
+
+    A ``ValueError`` as well, like the store's answer to a subscription without
+    an endpoint, so a route that turns that into a 4xx covers this one too.
+    """
+
+
 class WebPushService:
     """Owns the subscription store and sends VAPID-signed push messages.
 
@@ -361,6 +413,12 @@ class WebPushService:
             seconds** is the default here: FCM answered in ~1.0 s in the device
             measurement, so it leaves 10x headroom for a slow service while
             bounding the worst case to something a request can absorb.
+        allow_private_networks: Accept endpoints on loopback, private and other
+            non-public addresses, and skip the lookup that tells them apart. For
+            a push service on an internal network, local development and tests
+            with made-up hosts; **off by default**, and only for deployments
+            where every subscriber is trusted. ``https``, no credentials in the
+            URL and no redirects still apply.
     """
 
     def __init__(
@@ -370,12 +428,85 @@ class WebPushService:
         sender: WebPushSender | None = None,
         *,
         timeout: float = 10.0,
+        allow_private_networks: bool = False,
     ) -> None:
         """Initialize the service."""
         self.vapid = vapid
         self.store: SubscriptionStore = store or InMemorySubscriptionStore()
         self.timeout = timeout
+        self.allow_private_networks = allow_private_networks
         self._sender = sender
+
+    def _check_endpoint(self, endpoint: object) -> str:
+        """Refuse an endpoint its URL alone disqualifies, without any lookup.
+
+        Args:
+            endpoint: The subscription's ``endpoint``, whatever the client sent.
+
+        Returns:
+            The endpoint host.
+
+        Raises:
+            WebPushEndpointRefusedError: When there is no endpoint, it is not an
+                ``https`` URL free of credentials, or (unless private networks
+                are allowed) its host spells an internal destination.
+        """
+        if not isinstance(endpoint, str) or not endpoint:
+            raise WebPushEndpointRefusedError("subscription must include an endpoint")
+        try:
+            host = endpoint_host(endpoint)
+        except ValueError as exc:
+            raise WebPushEndpointRefusedError(f"push endpoint refused: {exc}") from exc
+        if not self.allow_private_networks and is_internal_host(host):
+            raise WebPushEndpointRefusedError(
+                "push endpoint refused: its host is a non-public address"
+            )
+        return host
+
+    @contextmanager
+    def _guarded_transport(
+        self, endpoint: object, sender: WebPushSender
+    ) -> Iterator[dict[str, Any]]:
+        """Judge an endpoint and hold the session a push to it goes through.
+
+        A sender that does not take ``requests_session`` gets the judgement only,
+        and so does one running without ``requests`` installed: whatever it posts
+        with, a ``requests`` session is of no use to it.
+
+        Args:
+            endpoint: The subscription's ``endpoint``.
+            sender: The sender about to be called.
+
+        Yields:
+            The extra keyword arguments for the sender.
+
+        Raises:
+            WebPushEndpointRefusedError: When the endpoint is refused by its URL
+                or by what its host resolves to.
+            WebPushError: When the host does not resolve.
+        """
+        host = self._check_endpoint(endpoint)
+        addresses: list[str] = []
+        if not self.allow_private_networks:
+            try:
+                addresses = public_addresses(host)
+            except OSError as exc:
+                raise WebPushError(
+                    f"push endpoint host {host!r} did not resolve"
+                ) from exc
+            if not addresses:
+                raise WebPushEndpointRefusedError(
+                    f"push endpoint refused: {host!r} resolves to a non-public address"
+                )
+        session = None
+        if _takes_session(sender):
+            with suppress(ImportError):
+                session = guarded_session(host, addresses)
+        if session is None:
+            yield {}
+            return
+        with session:
+            yield {"requests_session": session}
 
     def _prune_dead_endpoint(self, endpoint: str) -> bool:
         """Drop a dead endpoint from the store, never failing the send batch.
@@ -419,10 +550,20 @@ class WebPushService:
     def add_subscription(self, owner: str, subscription: SubscriptionInfo) -> None:
         """Persist a browser push subscription for an owner (POST /webpush/subscribe).
 
+        Judges the endpoint URL without resolving its host, so an ``async`` route
+        may call this inline. A public name that points inside is refused by
+        :meth:`send`, the only moment the answer means anything.
+
         Args:
             owner: The owning user/topic identifier.
             subscription: The browser push subscription JSON.
+
+        Raises:
+            WebPushEndpointRefusedError: When the endpoint is missing, is not an
+                ``https`` URL free of credentials, or names an internal host. It
+                is a ``ValueError``.
         """
+        self._check_endpoint(subscription.get("endpoint"))
         self.store.add(owner, subscription)
 
     def remove_subscription(self, endpoint: str) -> bool:
@@ -447,6 +588,11 @@ class WebPushService:
         success-free outcome when VAPID is disabled (no private key), so dev
         environments degrade cleanly.
 
+        An endpoint that is refused, now or since it was stored, is reported as a
+        failure with no ``status_code`` and **kept** in the store: no request was
+        made, so nobody said it is dead, and a resolver that is briefly wrong
+        must not cost the subscribers. A redirect is reported with its 3xx.
+
         The call **blocks** (``pywebpush`` posts with ``requests``) and is
         bounded by ``self.timeout``. An ``async`` caller must run it off the
         loop; ``webpush_router``'s ``/send`` route goes through
@@ -468,13 +614,17 @@ class WebPushService:
 
         sender = self._resolve_sender()
         try:
-            response = sender(
-                subscription_info=subscription,
-                data=json.dumps(payload),
-                vapid_private_key=self.vapid.private_key,
-                vapid_claims={"sub": self.vapid.subject},
-                timeout=self.timeout,
-            )
+            with self._guarded_transport(
+                subscription.get("endpoint"), sender
+            ) as transport:
+                response = sender(
+                    subscription_info=subscription,
+                    data=json.dumps(payload),
+                    vapid_private_key=self.vapid.private_key,
+                    vapid_claims={"sub": self.vapid.subject},
+                    timeout=self.timeout,
+                    **transport,
+                )
         except WebPushError as exc:
             gone = exc.status_code in (404, 410)
             if gone:
@@ -530,7 +680,7 @@ def webpush_router(
     - ``GET  {prefix}/vapid-public-key`` → ``{"public_key": ...}`` for the client
       to subscribe with.
     - ``POST {prefix}/subscribe`` (body: the browser subscription JSON) → stores
-      it under ``owner``.
+      it under ``owner``; a missing or refused ``endpoint`` answers 400.
     - ``POST {prefix}/unsubscribe`` (body: ``{"endpoint": ...}``) → removes it,
       **only when this ``owner`` holds it**; a body with no ``endpoint`` answers
       400, like ``/subscribe`` already did.
@@ -578,10 +728,12 @@ def webpush_router(
         A body without an ``endpoint`` is the caller's mistake, so it answers
         **400** naming it. It used to reach the store's ``ValueError`` uncaught
         and come back as a 500 with a traceback — measured while wiring a probe
-        that posted the wrong shape.
+        that posted the wrong shape. An endpoint the service refuses is a
+        ``ValueError`` as well, and answers the same 400 saying why.
 
         Raises:
-            HTTPException: 400, when the body carries no push endpoint.
+            HTTPException: 400, when the body carries no push endpoint, or one
+                the service refuses.
         """
         try:
             service.add_subscription(owner, subscription)

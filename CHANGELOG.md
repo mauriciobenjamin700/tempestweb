@@ -4,6 +4,38 @@ All notable changes to **tempestweb** are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); this project adheres to semantic
 versioning.
 
+## [Unreleased]
+
+### Security
+
+- **WebPush: o servidor só envia para endpoints `https://` em endereços
+  públicos.** O endpoint é uma URL escolhida por quem assina, e o
+  `WebPushService` aceitava qualquer uma. Agora ele confere o destino duas vezes.
+  Na assinatura, `add_subscription` recusa URL que não é `https://`, que leva
+  credenciais, sem host, ou cujo host é `localhost` ou um IP não público (em
+  qualquer grafia, IPv4 ou IPv6), com o novo `WebPushEndpointRefusedError`; ele é
+  um `ValueError`, então o `POST /webpush/subscribe` responde **400**. No envio, a
+  conferência se repete, inclusive para assinaturas já guardadas, o nome é
+  resolvido, todos os endereços precisam ser públicos, a conexão vai para um
+  deles (`Host`, SNI e certificado continuam no nome) e redirecionamento não é
+  seguido. Endpoint recusado vira `SendOutcome(ok=False)` com o motivo em
+  `error`; a assinatura fica no armazenamento e o lote continua. Vale também para
+  `sender` injetado.
+
+  **O que muda para você.** Com os serviços de push dos browsers (FCM, Mozilla,
+  Apple, Windows), nada. Mude se:
+
+  - o seu serviço de push fica em rede privada, ou os seus testes usam host
+    inventado com sender falso: passe `allow_private_networks=True`
+    (keyword-only, desligado por padrão; `https://` continua obrigatório);
+  - o seu serviço de push responde com redirecionamento: ele passa a ser
+    reportado como falha com o status 3xx. Assine com o endereço final;
+  - o seu `sender` aceita `**kwargs`: ele passa a receber também
+    `requests_session`, para repassar ao `pywebpush.webpush`. Se ele já montava a
+    própria sessão, tire-a da chamada, senão o argumento vai em dobro;
+  - o seu servidor sai por `HTTPS_PROXY`: quem resolve o nome agora é ele, e o
+    proxy recebe o túnel para o endereço IP.
+
 ## [0.141.1] — 2026-10-25
 
 ### Fixed

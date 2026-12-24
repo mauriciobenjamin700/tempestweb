@@ -20,7 +20,7 @@ for what is left.
 
 from __future__ import annotations
 
-import importlib.util
+import _imp
 import os
 import sys
 import zipfile
@@ -142,7 +142,12 @@ def _stage(tmp_path: Path) -> Path:
 def test_alongside_bytecode_is_checked_hash_with_the_pyodide_magic(
     tmp_path: Path,
 ) -> None:
-    """Every ``.py`` gains a ``__pycache__`` entry Pyodide will load and verify."""
+    """Every ``.py`` gains a ``__pycache__`` entry Pyodide will load and verify.
+
+    The source hash is keyed by the magic number of the interpreter that
+    compiled it, so ``importlib.util.source_hash`` only agrees when this suite
+    runs on Pyodide's own Python.
+    """
     stage = _stage(tmp_path)
     assert compile_bytecode(stage) is True
     tag = pyodide_cache_tag()
@@ -153,7 +158,9 @@ def test_alongside_bytecode_is_checked_hash_with_the_pyodide_magic(
         header = pyc.read_bytes()[:16]
         assert header[:4] == WASM_PYODIDE_PYC_MAGIC
         assert int.from_bytes(header[4:8], "little") == PYC_FLAGS_CHECKED_HASH
-        assert header[8:16] == importlib.util.source_hash(path.read_bytes())
+        assert header[8:16] == _imp.source_hash(
+            int.from_bytes(WASM_PYODIDE_PYC_MAGIC, "little"), path.read_bytes()
+        )
 
 
 @needs_matching_python

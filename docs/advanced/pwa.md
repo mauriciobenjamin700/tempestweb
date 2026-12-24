@@ -228,10 +228,10 @@ tempestweb vapid --env   # imprime VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY
 ```python
 from fastapi import FastAPI
 
-from tempestweb.server import WebPushService, webpush_router
+from tempestweb.server import VapidConfig, WebPushService, webpush_router
 
 app = FastAPI()
-service = WebPushService()                       # lê as chaves de VAPID_* no ambiente
+service = WebPushService(VapidConfig.from_env())  # lê as chaves de VAPID_* no ambiente
 app.include_router(webpush_router(service))       # /webpush/subscribe, /send, …
 ```
 

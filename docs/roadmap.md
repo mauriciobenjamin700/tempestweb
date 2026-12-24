@@ -11,7 +11,11 @@
     WebSocket contra o servidor, e transpilado para JS), e o core é o pacote
     publicado `tempest-core` — o `_core/` vendorado foi removido.
 
-    **Versão do repo: 0.141.1.** A correção mais nova é do Modo A: o clique numa
+    **Versão do repo: 0.142.0.** A mudança mais nova é de segurança: o servidor de
+    WebPush só envia para endpoints `https://` em endereços públicos — ver
+    [WebPush ponta a ponta](examples/webpush-server.md).
+
+    Antes dela, a 0.141.1, do Modo A: o clique numa
     chave que o rebuild acabou de inserir (o primeiro clique depois de trocar de
     tela) era descartado em silêncio, porque o registro de handlers era refeito a
     partir da cena anterior — ver

@@ -6,6 +6,8 @@ versioning.
 
 ## [Unreleased]
 
+## [0.142.0] — 2026-12-24
+
 ### Security
 
 - **WebPush: o servidor só envia para endpoints `https://` em endereços
@@ -35,6 +37,12 @@ versioning.
     própria sessão, tire-a da chamada, senão o argumento vai em dobro;
   - o seu servidor sai por `HTTPS_PROXY`: quem resolve o nome agora é ele, e o
     proxy recebe o túnel para o endereço IP.
+
+### Fixed
+
+- O exemplo de WebPush em `docs/advanced/pwa.md` montava `WebPushService()` sem a
+  configuração VAPID, que é obrigatória, e parava num `TypeError`. Agora passa
+  `VapidConfig.from_env()`.
 
 ## [0.141.1] — 2026-10-25
 

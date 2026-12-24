@@ -228,10 +228,10 @@ tempestweb vapid --env   # prints VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY
 ```python
 from fastapi import FastAPI
 
-from tempestweb.server import WebPushService, webpush_router
+from tempestweb.server import VapidConfig, WebPushService, webpush_router
 
 app = FastAPI()
-service = WebPushService()                       # reads the VAPID_* keys from the env
+service = WebPushService(VapidConfig.from_env())  # reads the VAPID_* keys from the env
 app.include_router(webpush_router(service))       # /webpush/subscribe, /send, …
 ```
 

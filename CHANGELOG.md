@@ -6,6 +6,8 @@ versioning.
 
 ## [Unreleased]
 
+## [0.143.0] — 2026-12-25
+
 ### Added
 
 - **`tempestweb.ssr_kit` — páginas, componentes, formulários e CSS tipado para HTML

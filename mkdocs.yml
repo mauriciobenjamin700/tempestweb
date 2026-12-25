@@ -164,6 +164,7 @@ plugins:
             "Running Mode B (server)": "Rodando o Modo B (servidor)"
             "Mode C tour (transpile)": "Tour do Modo C (transpile)"
             "Static SSR": "SSR estático"
+            "SSR pages (ssr_kit)": "Páginas SSR (ssr_kit)"
             "Mode C — transpile": "Modo C — transpile"
             "Wire contract": "Contrato de fronteira"
             Capabilities: Capacidades
@@ -285,6 +286,7 @@ nav:
       - "Tabular inference (ONNX)": advanced/tabular.md
       - "Mode C — transpile": advanced/transpile.md
       - Static SSR: advanced/ssr.md
+      - SSR pages (ssr_kit): advanced/ssr-kit.md
       - PWA & offline: advanced/pwa.md
       - "Mode A boot & caching": advanced/boot.md
       - Offline + backend sync: advanced/offline-sync.md
@@ -310,6 +312,7 @@ nav:
       - tempestweb.observability: reference/observability.md
       - tempestweb.vision: reference/vision.md
       - tempestweb.html: reference/html.md
+      - tempestweb.ssr_kit: reference/ssr_kit.md
       - tempestweb.cli: reference/cli.md
       - tempestweb.devserver: reference/devserver.md
       - tempestweb.core: reference/core.md

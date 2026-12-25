@@ -141,6 +141,8 @@ def test_every_moved_page_kept_its_old_url() -> None:
             "boot",
             # Written for the wasm boot payload work; new page, never had an old URL.
             "wasm-boot",
+            # Written for #249; new page, never had a published URL of its own.
+            "ssr-kit",
         }
     )
     assert not unmapped, (

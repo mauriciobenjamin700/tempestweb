@@ -116,8 +116,10 @@ def test_the_bundle_lists_only_real_parts() -> None:
 #: ``vendor_pyodide`` even downloads over ``urllib.request`` — and its only
 #: importers are ``cli/commands/build.py`` and one example's build script, so the
 #: 9,384 bytes it added to every Mode A artifact were code the browser never runs.
+#: ``ssr_kit`` builds static documents: a tab running the Mode A client has no use
+#: for pages without handlers or for a stylesheet served over HTTP.
 _NOT_IN_THE_BROWSER: frozenset[str] = frozenset(
-    {"cli", "devserver", "pwa", "server", "transpile"}
+    {"cli", "devserver", "pwa", "server", "ssr_kit", "transpile"}
 )
 
 

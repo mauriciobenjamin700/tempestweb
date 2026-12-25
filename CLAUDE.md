@@ -20,7 +20,7 @@ Leia o documento antes da tarefa correspondente — não improvise de memória.
 | tocar qualquer coisa que atravesse Python↔cliente | `docs/contract.md` (+ `tests/fixtures/`) |
 | saber o que já foi feito e o que vem | `docs/roadmap.md` · `docs/agents/MANIFEST.md` |
 | trabalhar no Modo C (transpile) | `docs/advanced/transpile.md` · `docs/modo-c-transpile.md` |
-| trabalhar em SSR/HTML estático | `docs/advanced/ssr.md` |
+| trabalhar em SSR/HTML estático | `docs/advanced/ssr.md` · `docs/advanced/ssr-kit.md` |
 | trabalhar em PWA, offline, WebPush | `docs/advanced/pwa.md` · `docs/advanced/offline-sync.md` |
 | trabalhar em capacidade nativa (browser API) | `docs/advanced/capabilities.md` · `.../native-reference.md` · `.../native-events.md` |
 | mexer no servidor Modo B (auth, rate limit, sessão) | `docs/advanced/security.md` · `docs/advanced/observability.md` |
@@ -80,7 +80,8 @@ foi a falta dela que deixou 15 exemplos sem página.
   de dev — só no build. Nome que o shell importa precisa estar no
   `wasm-entry.js`.
 - **Layout Python:** `transports/`, `runtime/`, `server/` (FastAPI, Modo B),
-  `html/` (SSR), `transpile/` (Modo C), `native/`, `observability/`, `pwa/`,
+  `html/` (SSR), `ssr_kit/` (peças de página SSR,
+  sem FastAPI no import), `transpile/` (Modo C), `native/`, `observability/`, `pwa/`,
   `presets/`, `components/`, `vision/`, `devserver/`, `cli/`. Pacote publicado é
   **flat**: `tempestweb/` na raiz, sem `src/`.
 - **Handler nunca atravessa o fio.** O cliente reporta evento por `key`; o Python

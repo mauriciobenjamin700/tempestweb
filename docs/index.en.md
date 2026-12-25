@@ -152,7 +152,8 @@ renderer is the **same** across all three modes.
     [**PWA & offline**](advanced/pwa.md) — installable, service worker, WebPush ·
     [**Offline + backend**](advanced/offline-sync.md) — queue and sync ·
     [**Mode C — transpile**](advanced/transpile.md) — static bundle, SEO ·
-    [**Static SSR**](advanced/ssr.md)
+    [**Static SSR**](advanced/ssr.md) ·
+    [**SSR pages**](advanced/ssr-kit.md) — components, forms and typed CSS
 
 -   :material-database: __Data and models__
 
@@ -181,7 +182,8 @@ renderer is the **same** across all three modes.
     [**Event channel**](advanced/native-events.md) ·
     [**Client from OpenAPI**](advanced/openapi.md) ·
     [**Wire contract**](advanced/wire-contract.md) —
-    [`transports`](reference/transports.md) and [`html`](reference/html.md) ·
+    [`transports`](reference/transports.md), [`html`](reference/html.md) and
+    [`ssr_kit`](reference/ssr_kit.md) ·
     [**Server (Mode B)**](reference/server.md) ·
     [**Example gallery**](examples/index.md) — runnable apps, one per recipe ·
     [**When it goes wrong**](troubleshooting.md) — diagnosis by symptom ·

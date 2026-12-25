@@ -183,6 +183,10 @@ print(render_to_html(NavBar(items=["Home", "Docs"])))
     `<canvas></canvas>`) rather than crashing. Use them in the interactive
     (A/B) modes.
 
+!!! tip "Want ready-made pieces?"
+    [`tempestweb.ssr_kit`](ssr-kit.md) brings pages, components, forms and typed CSS to
+    build that tree.
+
 ## Recap
 
 - `render_to_html(widget)` turns a typed tree into a static HTML **fragment**,

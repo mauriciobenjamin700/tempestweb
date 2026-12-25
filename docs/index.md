@@ -153,7 +153,9 @@ modos.
     [**PWA e offline**](advanced/pwa.md) — instalável, service worker, WebPush ·
     [**Offline + backend**](advanced/offline-sync.md) — fila e sincronização ·
     [**Modo C — transpile**](advanced/transpile.md) — bundle estático, SEO ·
-    [**SSR estático**](advanced/ssr.md)
+    [**SSR estático**](advanced/ssr.md) ·
+    [**Páginas SSR**](advanced/ssr-kit.md) — componentes, formulários e CSS
+    tipado
 
 -   :material-database: __Dado e modelo__
 
@@ -182,7 +184,8 @@ modos.
     [**Canal de eventos**](advanced/native-events.md) ·
     [**Cliente a partir de OpenAPI**](advanced/openapi.md) ·
     [**Contrato de fronteira**](advanced/wire-contract.md) —
-    [`transports`](reference/transports.md) e [`html`](reference/html.md) ·
+    [`transports`](reference/transports.md), [`html`](reference/html.md) e
+    [`ssr_kit`](reference/ssr_kit.md) ·
     [**Servidor (Modo B)**](reference/server.md) ·
     [**Galeria de exemplos**](examples/index.md) — apps rodáveis, um por receita ·
     [**Quando dá errado**](troubleshooting.md) — diagnóstico por sintoma ·

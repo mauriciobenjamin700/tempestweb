@@ -418,6 +418,7 @@ make check          # ruff + mypy + pytest + JS (jsdom) tests
 | `tempestweb/presets/` | Ready-made screens built from data — panel, dashboard, listing, form, login. |
 | `tempestweb/transports/` | The one seam between modes (`base.py` Protocol, `wasm.py`, `websocket.py`, `sse.py`). |
 | `tempestweb/html/` | Static SSR leaf renderer — `render_to_html` / `render_document` / `style_to_css` (Python port of `client/style.js`). |
+| `tempestweb/ssr_kit/` | Pages, components, Pydantic-generated forms and typed CSS for server-rendered HTML. No FastAPI import; only the CSS route needs `[server]`. |
 | `tempestweb/transpile/` | **Mode C:** `ast`-based Python→JS compiler for the app layer. Paired with the native runtime in `client/transpile/` (`diff.js` · `widgets.js` · `runtime.js`). |
 | `tempestweb/server/` | FastAPI + WebSocket/SSE host (Mode B). |
 | `tempestweb/native/` | Web API capability adapters (Tracks N + T) — core (http, audio, share, geo, clipboard, storage, camera) plus web-platform parity (vibration, wakelock, fullscreen, network, sensors, bluetooth, usb, midi, …), image processing (`imaging`), device profile (`device`), and a streaming event channel (T-EV) consumed with `async for`. |

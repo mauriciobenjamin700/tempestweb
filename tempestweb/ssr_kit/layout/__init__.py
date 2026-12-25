@@ -1,0 +1,25 @@
+"""Layout: the structural containers a page arranges its content in.
+
+``tempest_core`` already covers flex layout with ``Column`` / ``Row`` /
+``Spacer``, and this package does not duplicate it. What lives here is
+what those cannot express: the semantic page frame
+(:class:`Shell` — header, main, footer landmarks) and a CSS grid
+(:class:`Grid`).
+
+Example:
+    ```python
+    from tempest_core import Text
+
+    from tempestweb.ssr_kit.layout import Grid, Shell
+
+    shell = Shell(children=[Grid(children=[Text(content="a")], columns=2)])
+    ```
+"""
+
+from __future__ import annotations
+
+from tempestweb.ssr_kit.layout.grid import Grid as Grid
+from tempestweb.ssr_kit.layout.shell import Shell as Shell
+from tempestweb.ssr_kit.layout.shell import ShellWidth as ShellWidth
+
+__all__: list[str] = ["Grid", "Shell", "ShellWidth"]

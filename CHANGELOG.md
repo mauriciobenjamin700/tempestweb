@@ -6,6 +6,23 @@ versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **`tempestweb.ssr_kit` — páginas, componentes, formulários e CSS tipado para HTML
+  renderizado no servidor (#249).** É a camada `ui` do `tempest-fastapi-sdk`, que
+  passa a morar aqui, com os mesmos nomes e o mesmo HTML e CSS:
+  `pages` (`Page`, `ErrorPage`), `components` (`Card`, `DataTable`, `NavBar`,
+  `Alert`, `Pagination`...), `layout` (`Shell`, `Grid`), `forms` (`form_for` gera o
+  formulário de um schema Pydantic), `css` (`StyleSheet`, `Rule`, `Media`,
+  `ThemeTokens`) e `attributes` (`htmx`, `aria`, `data`, `confirm`).
+  `app_stylesheet()` monta a folha inteira.
+
+  Funciona na instalação base: importar e renderizar não carrega o FastAPI. Só
+  `make_css_router` e `css_response` pedem o extra `[server]`, e o erro diz o que
+  instalar. O pacote não entra no artefato do Modo A.
+
+  Guia em `docs/advanced/ssr-kit.md` (+ `.en.md`).
+
 ## [0.142.0] — 2026-12-24
 
 ### Security

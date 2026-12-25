@@ -183,6 +183,10 @@ print(render_to_html(NavBar(items=["Início", "Docs"])))
     `</span>` e `<canvas></canvas>`) em vez de quebrar. Use-os nos modos
     interativos (A/B).
 
+!!! tip "Quer páginas prontas?"
+    O [`tempestweb.ssr_kit`](ssr-kit.md) traz páginas, componentes, formulários e CSS
+    tipado para montar essa árvore.
+
 ## Recapitulando
 
 - `render_to_html(widget)` transforma uma árvore tipada em um **fragmento** de

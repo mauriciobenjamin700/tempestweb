@@ -256,7 +256,7 @@ test("LazyGrid lays its window out in the declared number of columns", () => {
   });
   // `columns` was never read: a three-column gallery rendered one item per row.
   assert.equal(el.style.display, "grid");
-  assert.equal(el.style.gridTemplateColumns, "repeat(3, minmax(0, 1fr))");
+  assert.equal(el.style.gridTemplateColumns, "repeat(3, minmax(0px, 1fr))");
   assert.equal(el.getAttribute("data-tw-columns"), "3");
 });
 

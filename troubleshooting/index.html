@@ -1,0 +1,5656 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Construa web apps em Python tipado — uma árvore declarativa, um renderizador DOM, e três modos de execução (WASM no browser, servidor FastAPI, ou transpile para JavaScript nativo).">
+      
+      
+        <meta name="author" content="Mauricio Benjamin">
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempestweb/troubleshooting/">
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../faq/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="pt">
+        
+          <link rel="alternate" href="../en/troubleshooting/" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Quando dá errado - tempestweb</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quando-da-errado" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="tempestweb" class="md-header__button md-logo" aria-label="tempestweb" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempestweb
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Quando dá errado
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para o modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para o modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para o modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Selecione o idioma">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="pt" class="md-select__link">
+              Português (Brasil)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/troubleshooting/" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempestweb" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempestweb
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="tempestweb" class="md-nav__button md-logo" aria-label="tempestweb" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempestweb
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempestweb" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempestweb
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ajuda
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ajuda
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quando dá errado
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quando dá errado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#falta-um-extra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Falta um extra
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capacidades-nativas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capacidades nativas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Capacidades nativas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#no-native-bridge-installed-off-platform-or-bootstrap-incomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no native bridge installed (off-platform, or bootstrap incomplete)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installed-native-bridge-does-not-support-the-event-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        the installed native bridge does not support the event channel
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sessao-e-handlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sessão e handlers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sessão e handlers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-interface-travou-nenhum-botao-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A interface travou — nenhum botão responde
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spawn-needs-a-running-tempestweb-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spawn() needs a running tempestweb session
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-handler-roda-mas-a-tela-nao-muda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O handler roda, mas a tela não muda
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-primeiro-clique-depois-de-trocar-de-tela-nao-faz-nada-modo-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O primeiro clique depois de trocar de tela não faz nada (Modo A)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-e-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build e Modo C
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build e Modo C">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#transpileerror-com-fileline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TranspileError com file:line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-lista-virtualizada-ficou-vazia-e-nao-volta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A lista virtualizada ficou vazia e não volta
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-handler-recebe-o-evento-no-lugar-do-valor-que-capturou" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O handler recebe o evento no lugar do valor que capturou
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-campo-nao-aceita-digitacao-ou-a-grade-rende-uma-coluna" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O campo não aceita digitação, ou a grade rende uma coluna
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-switch-nao-alterna-o-slider-nao-arrasta-o-seletor-de-data-nao-abre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O switch não alterna, o slider não arrasta, o seletor de data não abre
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dark-mode-nao-muda-nada-em-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark mode não muda nada em Modo C
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setattr-is-not-defined-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        setattr is not defined (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-is-not-iterable-ou-xpop-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        object is not iterable ou X.pop is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_patternmatch-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _pattern.match is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cisupper-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        c.isupper is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#themefrom_seed-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theme.from_seed is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#invalid-left-hand-side-in-assignment-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invalid left-hand side in assignment (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-on_change-do-componente-nao-dispara-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O on_change do componente não dispara (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colorfrom_hex-is-not-a-function-class-constructor-x-cannot-be-invoked-without-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Color.from_hex is not a function / Class constructor X cannot be invoked without 'new'
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-campo-com-mensagem-de-erro-nao-fica-vermelho-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O campo com mensagem de erro não fica vermelho (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-app-carrega-com-a-versao-antiga-do-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O app carrega com a versão antiga do código
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#render-e-patches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Render e patches
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Render e patches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patch-path-out-of-range-e-a-tela-fica-faltando-pedaco" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patch path out of range — e a tela fica faltando pedaço
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conexao-modo-b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conexão (Modo B)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conexão (Modo B)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#websocket-disconnected-sse-transport-is-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        websocket disconnected / sse transport is closed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-editor-nao-completa-nada-de-tempestweb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O editor não completa nada de tempestweb
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#desenvolvendo-o-tempestweb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Desenvolvendo o tempestweb
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Desenvolvendo o tempestweb">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_not_found-ao-rodar-os-testes-de-cliente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MODULE_NOT_FOUND ao rodar os testes de cliente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ctrl-c-no-tempestweb-dev-nao-devolvia-o-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ctrl-C no tempestweb dev não devolvia o terminal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recapitulando" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recapitulando
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perguntas frequentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial - Guia do usuário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorial - Guia do usuário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial — o Counter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. A árvore de view
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Estado e handlers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/patches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Patches na rede
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Rodando os modos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usando a CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Componentes prontos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telas prontas (presets)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema (Material 3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/icons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ícones (Material + Lucide)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roteamento e navegação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Controles (campos, switches, pickers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/lists/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Listas longas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/query/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lendo dados remotos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/responsive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout responsivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/overlays/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overlays e modais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/gestures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arrastar, reordenar, paginar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/best-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boas práticas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia avançado
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guia avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacidades
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/native-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referência de capacidades nativas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/native-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canal de eventos nativo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão computacional (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/tabular/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inferência tabular (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/transpile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modo C — transpile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/ssr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSR estático
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/ssr-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Páginas SSR (ssr_kit)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/pwa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWA e offline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/boot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boot e cache do Modo A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/offline-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline + sincronização com backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/wire-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contrato de fronteira
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segurança (Modo B)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy em produção
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/openapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gerar um cliente a partir de OpenAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exportar CSV e XLSX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Permissões na view
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/storage-codec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comprimir o store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/storage-owner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Escopo do storage por dono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/wasm-boot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O payload de boot do Modo A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referência de API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referência de API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/native/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.native
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/transports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.transports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/transpile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.transpile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/pwa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.pwa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.html
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/ssr_kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.ssr_kit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.cli
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/devserver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.devserver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/query/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.query
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/tabular/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tempestweb.tabular
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exemplos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Exemplos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Galeria de exemplos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/todo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lista de tarefas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/form/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formulário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/fetch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fetch assíncrono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/stopwatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cronômetro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/temperature-converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversor de temperatura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/data-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tabela de dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/data-grid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grade de dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/charts-dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard de gráficos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/core-app-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App shell do core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/core-tabbed-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurações com abas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/core-feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feedback e status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/core-profile-cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cards de perfil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/login-form/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formulário de login
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/signup-wizard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wizard de cadastro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/br-cadastro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastro brasileiro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/quiz-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz com pontuação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/tabs-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil com abas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/admin-console/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Console administrativo (presets)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/dashboard-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard app shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/router-drawer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drawer de navegação e rotas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/onboarding-carousel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Onboarding carousel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/image-gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Galeria de imagens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/chat-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/search-autocomplete/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Busca com autocomplete
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/kanban-board/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kanban board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/settings-panel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel de configurações
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/booking-form/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formulário de reserva (pickers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/dark-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modo escuro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/rating-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliação e review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/faq-accordion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ accordion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/notification-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Central de notificações
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/theme-switcher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternador de tema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/i18n-greeting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saudação internacionalizada
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/sketch-canvas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sketch pad (canvas)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_36" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_36" id="__nav_7_36_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacidades nativas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_36">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Capacidades nativas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/device-panel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel do dispositivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/weather-native/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clima (HTTP + geolocalização)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/clipboard-share/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Copiar e compartilhar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/photo-capture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Captura de câmera
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/file-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notas no armazenamento do dispositivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_37" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_37" id="__nav_7_37_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observabilidade
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_37">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Observabilidade
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/feature-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/error-boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error boundary + telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/auth-jwt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate de autenticação JWT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_38" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_38" id="__nav_7_38_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWA e offline
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_38">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PWA e offline
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/pwa-webpush/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação PWA + WebPush
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/offline-queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila offline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/webpush-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebPush ponta a ponta (servidor)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_39" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_39" id="__nav_7_39_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modos de execução
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_39">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modos de execução
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/server-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rodando o Modo B (servidor)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/transpile-tour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tour do Modo C (transpile)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/mode-c-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Galeria de componentes em Modo C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projeto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projeto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Estabilidade e suporte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap e docs de design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#falta-um-extra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Falta um extra
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capacidades-nativas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capacidades nativas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Capacidades nativas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#no-native-bridge-installed-off-platform-or-bootstrap-incomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no native bridge installed (off-platform, or bootstrap incomplete)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installed-native-bridge-does-not-support-the-event-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        the installed native bridge does not support the event channel
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sessao-e-handlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sessão e handlers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sessão e handlers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-interface-travou-nenhum-botao-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A interface travou — nenhum botão responde
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spawn-needs-a-running-tempestweb-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spawn() needs a running tempestweb session
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-handler-roda-mas-a-tela-nao-muda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O handler roda, mas a tela não muda
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-primeiro-clique-depois-de-trocar-de-tela-nao-faz-nada-modo-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O primeiro clique depois de trocar de tela não faz nada (Modo A)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-e-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build e Modo C
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build e Modo C">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#transpileerror-com-fileline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TranspileError com file:line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-lista-virtualizada-ficou-vazia-e-nao-volta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A lista virtualizada ficou vazia e não volta
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-handler-recebe-o-evento-no-lugar-do-valor-que-capturou" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O handler recebe o evento no lugar do valor que capturou
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-campo-nao-aceita-digitacao-ou-a-grade-rende-uma-coluna" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O campo não aceita digitação, ou a grade rende uma coluna
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-switch-nao-alterna-o-slider-nao-arrasta-o-seletor-de-data-nao-abre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O switch não alterna, o slider não arrasta, o seletor de data não abre
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dark-mode-nao-muda-nada-em-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark mode não muda nada em Modo C
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setattr-is-not-defined-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        setattr is not defined (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-is-not-iterable-ou-xpop-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        object is not iterable ou X.pop is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_patternmatch-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _pattern.match is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cisupper-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        c.isupper is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#themefrom_seed-is-not-a-function-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theme.from_seed is not a function (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#invalid-left-hand-side-in-assignment-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invalid left-hand side in assignment (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-on_change-do-componente-nao-dispara-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O on_change do componente não dispara (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colorfrom_hex-is-not-a-function-class-constructor-x-cannot-be-invoked-without-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Color.from_hex is not a function / Class constructor X cannot be invoked without 'new'
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-campo-com-mensagem-de-erro-nao-fica-vermelho-modo-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O campo com mensagem de erro não fica vermelho (Modo C)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-app-carrega-com-a-versao-antiga-do-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O app carrega com a versão antiga do código
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#render-e-patches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Render e patches
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Render e patches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patch-path-out-of-range-e-a-tela-fica-faltando-pedaco" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patch path out of range — e a tela fica faltando pedaço
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conexao-modo-b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conexão (Modo B)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conexão (Modo B)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#websocket-disconnected-sse-transport-is-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        websocket disconnected / sse transport is closed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-editor-nao-completa-nada-de-tempestweb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O editor não completa nada de tempestweb
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#desenvolvendo-o-tempestweb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Desenvolvendo o tempestweb
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Desenvolvendo o tempestweb">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_not_found-ao-rodar-os-testes-de-cliente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MODULE_NOT_FOUND ao rodar os testes de cliente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ctrl-c-no-tempestweb-dev-nao-devolvia-o-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ctrl-C no tempestweb dev não devolvia o terminal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recapitulando" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recapitulando
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="quando-da-errado">Quando dá errado<a class="headerlink" href="#quando-da-errado" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">Como usar esta página</p>
+<p>Cada entrada começa pela <strong>mensagem literal</strong> que aparece no terminal ou no
+console, ou pelo <strong>sintoma</strong> quando não há mensagem nenhuma. Se você chegou
+aqui com um erro na tela, cole um pedaço dele na busca do site (a lupa no
+topo) — a entrada certa aparece.</p>
+<p>As mensagens desta página são verificadas contra o código-fonte por um teste
+automatizado, então elas não envelhecem em silêncio.</p>
+</div>
+<hr />
+<h2 id="falta-um-extra">Falta um extra<a class="headerlink" href="#falta-um-extra" title="Permanent link">&para;</a></h2>
+<p>De longe a categoria mais comum, e a mais fácil de resolver: o tempestweb
+instala <strong>enxuto</strong>. Cada capacidade pesada mora num extra, e a mensagem sempre
+diz qual.</p>
+<table>
+<thead>
+<tr>
+<th>Mensagem contém</th>
+<th>Instale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serving Mode B needs the 'server' extra (FastAPI + uvicorn)</code></td>
+<td><code>pip install "tempestweb[server]"</code></td>
+</tr>
+<tr>
+<td><code>the dev server needs the 'server' extra</code></td>
+<td><code>pip install "tempestweb[server]"</code></td>
+</tr>
+<tr>
+<td><code>the dev watcher needs watchfiles</code></td>
+<td><code>pip install "tempestweb[cli]"</code></td>
+</tr>
+<tr>
+<td><code>tomlkit is required for</code> <code>tempestweb sync</code></td>
+<td><code>pip install "tempestweb[cli]"</code></td>
+</tr>
+<tr>
+<td><code>PyJWT is required for verify_jwt</code></td>
+<td><code>pip install "tempestweb[auth]"</code></td>
+</tr>
+<tr>
+<td><code>redis is required for RedisSessionRouter</code></td>
+<td><code>pip install "tempestweb[server]"</code> + redis</td>
+</tr>
+<tr>
+<td><code>pywebpush is required to send WebPush</code></td>
+<td><code>pip install "tempestweb[webpush]"</code></td>
+</tr>
+<tr>
+<td><code>cryptography is required to generate VAPID keys</code></td>
+<td><code>pip install "tempestweb[webpush]"</code></td>
+</tr>
+<tr>
+<td><code>FastAPI is required for webpush_router</code></td>
+<td><code>pip install "tempestweb[server]"</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Na dúvida, leia a própria mensagem</p>
+<p>Toda mensagem dessa família termina com o comando exato. Elas foram escritas
+para serem a documentação — não é preciso procurar em lugar nenhum.</p>
+</div>
+<hr />
+<h2 id="capacidades-nativas">Capacidades nativas<a class="headerlink" href="#capacidades-nativas" title="Permanent link">&para;</a></h2>
+<h3 id="no-native-bridge-installed-off-platform-or-bootstrap-incomplete"><code>no native bridge installed (off-platform, or bootstrap incomplete)</code><a class="headerlink" href="#no-native-bridge-installed-off-platform-or-bootstrap-incomplete" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>no native bridge installed (off-platform, or bootstrap incomplete)
+</span></code></pre></div>
+<p>Um <code>await native.&lt;capacidade&gt;()</code> rodou onde não existe browser do outro lado da
+ponte. Três causas, em ordem de frequência:</p>
+<ol>
+<li><strong>Você está num teste ou num script</strong>, fora de uma sessão. Não há browser —
+   injete um duplo, ou mova a chamada para dentro de um handler.</li>
+<li><strong>O bootstrap do Modo A não completou.</strong> O <code>bootstrap.js</code> gerado instala a
+   ponte antes de chamar o <code>bootstrap()</code> Python; se a página quebrou antes
+   disso, o erro aparece na primeira interação.</li>
+<li><strong>A sessão do Modo B foi fechada</strong> e um handler ainda em voo tentou usar a
+   ponte.</li>
+</ol>
+<p>Referência: <a href="../advanced/capabilities/">Capacidades nativas</a>.</p>
+<h3 id="the-installed-native-bridge-does-not-support-the-event-channel"><code>the installed native bridge does not support the event channel</code><a class="headerlink" href="#the-installed-native-bridge-does-not-support-the-event-channel" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>the installed native bridge does not support the event channel
+</span></code></pre></div>
+<p>Você chamou um <code>watch()</code> / <code>listen()</code> (geolocalização contínua, rede, sensores)
+numa ponte que só resolve chamadas de uma vez. No Modo A isso acontece quando o
+<code>bootstrap()</code> recebeu <code>dispatch</code> mas não recebeu <code>subscribe</code>/<code>unsubscribe</code> — o
+que dá esta variante mais específica:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mode A native event channel is not wired (no subscribe callable)
+</span></code></pre></div>
+<p>O <code>bootstrap.js</code> gerado pelo <code>tempestweb build</code> passa os três. Se você monta o
+bootstrap à mão, passe também os dois de streaming.</p>
+<p>Referência: <a href="../advanced/native-events/">Canal de eventos nativo</a>.</p>
+<hr />
+<h2 id="sessao-e-handlers">Sessão e handlers<a class="headerlink" href="#sessao-e-handlers" title="Permanent link">&para;</a></h2>
+<h3 id="a-interface-travou-nenhum-botao-responde">A interface travou — nenhum botão responde<a class="headerlink" href="#a-interface-travou-nenhum-botao-responde" title="Permanent link">&para;</a></h3>
+<p>Sem erro nenhum, a tela simplesmente para. A sessão despacha <strong>um evento por
+vez</strong>: enquanto um handler roda, nada mais é lido. Um <code>await</code> demorado dentro do
+handler — inferência de modelo, API externa lenta, arquivo grande — congela a
+conexão inteira daquele usuário, e nem um "Cancelar" adianta (o clique entra na
+fila <strong>atrás</strong> do trabalho que deveria interromper).</p>
+<p>Tire o trabalho do handler com <code>spawn</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempestweb.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">spawn</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analisar</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">App</span><span class="p">[</span><span class="n">State</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">app</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">setattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;processando…&quot;</span><span class="p">))</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trabalho</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">resultado</span> <span class="o">=</span> <span class="k">await</span> <span class="n">algo_demorado</span><span class="p">()</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">app</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">setattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">&quot;resultado&quot;</span><span class="p">,</span> <span class="n">resultado</span><span class="p">))</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">spawn</span><span class="p">(</span><span class="n">trabalho</span><span class="p">())</span>
+</span></code></pre></div>
+<p>Referência: <a href="../tutorial/best-practices/#trabalho-longo-o-dispatch-e-serial">Trabalho longo: o dispatch é serial</a>.</p>
+<h3 id="spawn-needs-a-running-tempestweb-session"><code>spawn() needs a running tempestweb session</code><a class="headerlink" href="#spawn-needs-a-running-tempestweb-session" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>spawn() needs a running tempestweb session; call it from an event handler, or await the coroutine directly
+</span></code></pre></div>
+<p><code>spawn</code> pendura a task na sessão que está no contexto, e não há sessão nenhuma
+no contexto de onde você chamou — tipicamente um teste, um script, ou código de
+módulo que roda no import. Dentro de um handler sempre há. Fora dele, só
+<code>await</code> a corrotina direto.</p>
+<h3 id="o-handler-roda-mas-a-tela-nao-muda">O handler roda, mas a tela não muda<a class="headerlink" href="#o-handler-roda-mas-a-tela-nao-muda" title="Permanent link">&para;</a></h3>
+<p>Sem erro. Quase sempre é mutação de estado <strong>fora</strong> de um <code>set_state</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># ❌ o estado muda, mas nada reconstrói a árvore</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">marcar</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">App</span><span class="p">[</span><span class="n">State</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">feito</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># ✅</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">marcar</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">App</span><span class="p">[</span><span class="n">State</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">app</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">setattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">&quot;feito&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
+</span></code></pre></div>
+<p>O repaint é agendado pelo <code>set_state</code>, não pela mudança do objeto.</p>
+<h3 id="o-primeiro-clique-depois-de-trocar-de-tela-nao-faz-nada-modo-a">O primeiro clique depois de trocar de tela não faz nada (Modo A)<a class="headerlink" href="#o-primeiro-clique-depois-de-trocar-de-tela-nao-faz-nada-modo-a" title="Permanent link">&para;</a></h3>
+<p>Sem erro no console. O clique que <strong>troca a tela</strong> funciona; o clique seguinte,
+num botão que a tela nova acabou de trazer, some. Medido no painel do
+tempest-webtunnel: depois do login, "Entrar" levava ao painel e o primeiro
+clique em qualquer aba era ignorado; depois do logout, o "Entrar" da tela de
+login <strong>nunca mais</strong> respondia, porque nada voltava a reconstruir a árvore.</p>
+<p>A causa estava no runtime do Modo A, não no seu app. O core chama o callback de
+patches <strong>antes</strong> de mover <code>current_tree</code> para a cena nova (de propósito, desde
+a correção do #160), e o runtime refazia o registro <code>key → handler</code> de dentro
+desse callback — logo, a partir da cena <strong>anterior</strong>. Chave recém-inserida não
+existia no registro e o evento era descartado em silêncio; chave que sobrevivia
+chamava o closure do build anterior, com os valores de um render atrás.</p>
+<p>Corrigido em 0.141.1: o registro é refeito na hora do despacho, sempre que a
+cena commitada mudou — a mesma regra que o Modo B sempre seguiu. Os Modos B e C
+não tinham o problema.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.141.1&quot;</span>
+</span></code></pre></div>
+<hr />
+<h2 id="build-e-modo-c">Build e Modo C<a class="headerlink" href="#build-e-modo-c" title="Permanent link">&para;</a></h2>
+<h3 id="transpileerror-com-fileline"><code>TranspileError</code> com <code>file:line</code><a class="headerlink" href="#transpileerror-com-fileline" title="Permanent link">&para;</a></h3>
+<p>O compilador do Modo C aceita um subconjunto de Python tipado, e recusa cedo com
+a linha exata. Os mais frequentes:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>is not available in Mode C
+</span></code></pre></div>
+<p><code>import x</code> funciona para os módulos que o Modo C serve (<code>re</code>, <code>json</code>, <code>math</code>,
+<code>base64</code>, <code>asyncio</code>) e para nada além disso — a mensagem de um módulo recusado
+<strong>diz o que fazer no lugar</strong> (<code>datetime</code> → formate no estado e passe a string).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>variadic parameters (*args / **kwargs) are not supported
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>function decorators are not supported
+</span></code></pre></div>
+<p>E o que mais aparece ao portar um app já pronto:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>is not supported (only tempest_core, `tempestweb.components` and `tempestweb.native`)
+</span></code></pre></div>
+<p>O Modo C enxerga <code>tempest_core</code>, <code>tempestweb.components</code> e <code>tempestweb.native</code>
+— este último nas três formas: <code>from tempestweb import native</code>,
+<code>from tempestweb.native import storage</code> e
+<code>from tempestweb.native.geolocation import get_position</code>. Já <code>import
+tempestweb.native</code> não: a mensagem diz qual forma escrever no lugar.
+Import de stdlib <strong>só de anotação</strong> (<code>collections.abc</code>, <code>typing</code>) também passa: o
+nome existe para o type-checker e não custa import nenhum no JS — mas usá-lo como
+<strong>valor</strong> é erro (<code>'Any' is a type-only name</code>), porque nada o importaria.</p>
+<p>Fora dessa lista, <code>tempestweb.presets</code> e <code>tempestweb.observability</code> não são
+alcançáveis: telas montadas com presets rodam nos Modos A e B, não em C.</p>
+<p>Capacidade nativa que o Modo C não tem em processo (<code>camera</code>) é recusada
+dizendo <strong>qual modo a tem</strong>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>`camera` is not served in Mode C: the facade in `native.js` has no `camera`,
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>so the capability needs Mode A (Pyodide) or Mode B (server)
+</span></code></pre></div>
+<p>Nome legal em módulo legal ainda pode faltar no cliente — aí o erro cita o
+<strong>nome</strong>, não o módulo:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>is not available in Mode C (the transpile client exports no such name)
+</span></code></pre></div>
+<p>Referência: <a href="../advanced/transpile/">Modo C — transpile</a>.</p>
+<h3 id="a-lista-virtualizada-ficou-vazia-e-nao-volta">A lista virtualizada ficou vazia e não volta<a class="headerlink" href="#a-lista-virtualizada-ficou-vazia-e-nao-volta" title="Permanent link">&para;</a></h3>
+<p>Uma janela deslizada fundo contra uma lista que <strong>encurta</strong> — pull-to-refresh que
+volta para a primeira página, filtro que reduz o resultado, remoção em massa —
+resolvia para vazio: o <code>_resolve_window</code> do core prende o <code>start</code> na contagem, e
+<code>[45, 75)</code> contra 25 itens vira <code>[25, 25)</code>, zero linha. Sem linha não há scroll, e
+sem scroll não há evento que reposicione a janela: a lista fica travada vazia com
+os dados carregados no estado.</p>
+<p>Desde 0.97.0 o controlador de virtualização se recupera: depois de cada lote de
+patches, uma lista <strong>com</strong> itens que não materializou nenhum (ou cuja janela
+começa além da última página) pede a <strong>última página</strong> — que é o fim da lista, se
+ela ainda for maior que a janela, e o topo quando ela couber inteira.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.97.0&quot;</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">A regra de resolução continua no core</p>
+<p>Isto é rede de segurança, não a correção da regra: <code>_resolve_window</code> ainda
+prende o <code>start</code> na contagem. Quem quiser que uma janela encurtada <strong>resolva</strong>
+para a última página em vez de vazio precisa mudar lá — e aí os três modos
+mudam de uma vez.</p>
+</div>
+<hr />
+<h3 id="o-handler-recebe-o-evento-no-lugar-do-valor-que-capturou">O handler recebe o evento no lugar do valor que capturou<a class="headerlink" href="#o-handler-recebe-o-evento-no-lugar-do-valor-que-capturou" title="Permanent link">&para;</a></h3>
+<p>O idioma clássico de captura em laço — parâmetro com default, para fugir do late
+binding do Python — recebia o objeto de evento em vez do índice:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">toggle</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>   <span class="c1"># o idioma</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>        <span class="n">select</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">Accordion</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">on_toggle</span><span class="o">=</span><span class="n">toggle</span><span class="p">)</span>
+</span></code></pre></div>
+<p>A convenção de chamada era decidida pela <strong>espécie</strong> do parâmetro, nunca por ele
+ter default — e um parâmetro com default não é algo que o chamador precise
+fornecer. Resultado medido no <code>examples/faq-accordion</code>: <code>open_index</code> virava um
+<code>ClickEvent</code> e o acordeão parava de responder de vez.</p>
+<p>Corrigido em 0.96.0 nos <strong>três</strong> modos: o handler só recebe o evento quando
+declara um parâmetro sem default (ou <code>*args</code>). Em Modo C a pergunta é a mesma e
+sai de graça — <code>fn.length</code> conta os parâmetros antes do primeiro default.</p>
+<p>Junto, o Modo C passou a <strong>emitir</strong> o default: <code>def toggle(i=index)</code> saía
+<code>(i) =&gt; …</code>, então a captura sumia e o closure respondia <code>undefined</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.96.0&quot;</span>
+</span></code></pre></div>
+<hr />
+<h3 id="o-campo-nao-aceita-digitacao-ou-a-grade-rende-uma-coluna">O campo não aceita digitação, ou a grade rende uma coluna<a class="headerlink" href="#o-campo-nao-aceita-digitacao-ou-a-grade-rende-uma-coluna" title="Permanent link">&para;</a></h3>
+<p>Três widgets declarados que o renderizador desenhava como <code>div</code> anônimo — nos
+<strong>três modos</strong>, porque <code>client/dom.js</code> é compartilhado:</p>
+<ul>
+<li><strong><code>TextArea</code></strong> virava um <code>div</code> com a cara de campo (a folha base estiliza por
+  <code>[data-tw-type]</code>) e sem nada para focar. Corrigido em 0.94.0: vira
+  <code>&lt;textarea&gt;</code>, com <code>rows</code> e <code>maxlength</code>.</li>
+<li><strong><code>MaskedInput</code></strong> virava um retângulo morto — CPF, telefone e CEP não
+  existiam. Agora é <code>&lt;input&gt;</code> com a máscara aplicada enquanto se digita
+  (<code>9</code> dígito, <code>A</code> letra, o resto literal), e o cursor fica onde o leitor
+  deixou.</li>
+<li><strong><code>LazyGrid.columns</code></strong> era declarado e nunca lido: uma galeria de 3 colunas
+  rendia 1 item por linha. Agora vira <code>display: grid</code> +
+  <code>grid-template-columns: repeat(N, minmax(0, 1fr))</code>, e a reserva de espaço da
+  virtualização passou a contar <strong>linhas</strong>, não itens.</li>
+</ul>
+<p>Junto veio o motivo de o campo mascarado engolir tudo mesmo depois de virar
+<code>&lt;input&gt;</code>: o builder do Modo C mapeava o <code>on_change</code> desses widgets para
+<strong><code>click</code></strong>. A lista de "controle de formulário de verdade" era escrita à mão ao
+lado do gerador e drifta em silêncio; agora é derivada da tabela de tags do
+renderizador. Isso conserta também o <code>PinInput</code>, que tinha o mesmo defeito.</p>
+<p>Se você vê isso, atualize:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.94.0&quot;</span>
+</span></code></pre></div>
+<hr />
+<h3 id="o-switch-nao-alterna-o-slider-nao-arrasta-o-seletor-de-data-nao-abre">O switch não alterna, o slider não arrasta, o seletor de data não abre<a class="headerlink" href="#o-switch-nao-alterna-o-slider-nao-arrasta-o-seletor-de-data-nao-abre" title="Permanent link">&para;</a></h3>
+<p>O mesmo defeito da entrada acima, nos <strong>onze</strong> widgets que faltavam — a auditoria
+que a #130 pediu, feita na #143. <code>Switch</code>, <code>Slider</code>, <code>RangeSlider</code>, <code>Dropdown</code>,
+<code>Autocomplete</code>, <code>DatePicker</code>, <code>TimePicker</code>, <code>FilePicker</code> e <code>TabBar</code> viravam <code>div</code>
+anônimo: sem controle para operar e sem evento para reportar, nos três modos.</p>
+<p>Corrigido em 0.98.0 — cada um vira o controle nativo equivalente (veja
+<a href="../tutorial/controls/">Controles</a>). Três detalhes que vinham no mesmo pacote:</p>
+<ul>
+<li><strong>O <code>Checkbox</code> já existia e o <code>on_change</code> dele chegava como dicionário cru.</strong>
+  O cliente reportava <code>{"value": "on"}</code>, que não valida como
+  <code>ToggleEvent(checked)</code> — <code>event.checked</code> era um <code>AttributeError</code> esperando o
+  primeiro clique. O payload passou a ter a forma do widget.</li>
+<li><strong><code>TabView</code> e <code>RouteDrawer</code> continuam <code>div</code>, por decisão.</strong> Os dois têm filho de
+  IR, e filho criado pelo renderizador só é legal dentro de folha da IR. Quem
+  desenha a faixa de abas é o <code>TabBar</code>, ao lado; o <code>open</code> do <code>RouteDrawer</code> virou
+  <code>data-tw-open</code>, que a folha base usa para deslizar a gaveta.</li>
+<li><strong>O <code>Switch</code> era um quadrado, o <code>Slider</code> tinha 4px de altura.</strong> O Style que o
+  core resolve para esses widgets descreve as <strong>peças</strong> que um renderizador de
+  desenho à mão pinta (a caixa, o knob, a trilha), e style inline ganha da folha
+  base. Agora a geometria de peça é descartada e a cor resolvida vira
+  <code>accent-color</code>.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.98.0&quot;</span>
+</span></code></pre></div>
+<h3 id="dark-mode-nao-muda-nada-em-modo-c">Dark mode não muda nada em Modo C<a class="headerlink" href="#dark-mode-nao-muda-nada-em-modo-c" title="Permanent link">&para;</a></h3>
+<p>O app chama <code>app.set_theme(Theme(mode=ThemeMode.DARK))</code>, o Modo B escurece e o
+mesmo artefato transpilado continua claro. Duas causas, as duas corrigidas na
+0.99.0:</p>
+<ul>
+<li><strong>As tabelas de estilo geradas não tinham eixo de modo.</strong> O Modo C não tem
+  Python, então o estilo resolvido de cada widget viaja em tabela gerada — e ela
+  era gerada com o tema default. Como o estilo inline ganha do stylesheet, era a
+  metade com precedência que renderizava claro.</li>
+<li><strong>O builder recusava o kwarg <code>theme</code>.</strong> Não havia como nem <em>pedir</em> o modo
+  escuro: <code>Button(theme=app.theme)</code> compilava para um builder que não nomeava
+  <code>theme</code>, então o Modo C ignorava e os Modos A/B resolviam certo — a mesma
+  <code>view</code> com dois resultados.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.99.0&quot;</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Dentro da <code>view</code>, o widget herda o tema do app</p>
+<p>O tema é <strong>campo do widget</strong>, e o campo tem default: o core instala o tema do
+app em volta do build, então <code>Button(label="x")</code> já nasce com a paleta certa.
+Widget construído <strong>fora</strong> da <code>view</code> não herda — aí passe <code>theme=app.theme</code>.
+Veja <a href="../tutorial/theming/#modo-escuro-o-widget-herda-o-tema-do-app">Tema</a>.</p>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Declarou <code>THEME</code>? O Modo C obedece desde a 0.136.0</p>
+<p>Até a 0.135.0 o transpile ignorava o <code>THEME</code> de módulo: nem o
+<code>data-tw-theme</code> no documento, nem a herança do tema na árvore. Era o mesmo
+defeito de duas metades da
+<a href="https://github.com/mauriciobenjamin700/tempestweb/issues/148">#148</a>, um modo
+atrás — rastreado em
+<a href="https://github.com/mauriciobenjamin700/tempestweb/issues/206">#206</a> e fixado
+por golden nos três modos.</p>
+</div>
+<hr />
+<h3 id="setattr-is-not-defined-modo-c"><code>setattr is not defined</code> (Modo C)<a class="headerlink" href="#setattr-is-not-defined-modo-c" title="Permanent link">&para;</a></h3>
+<p><code>setattr(obj, nome, valor)</code> só era portado na forma <code>lambda s: setattr(s, "campo", v)</code>
+com nome <strong>constante</strong>. Com nome dinâmico — dentro de um <code>def mutate(...)</code> — saía
+uma chamada a um <code>setattr</code> que não existe. Medido no <code>examples/br-cadastro</code>, cujo
+bloco de endereço inteiro era inerte. Corrigido em 0.94.0, junto com <code>getattr</code>.</p>
+<hr />
+<h3 id="object-is-not-iterable-ou-xpop-is-not-a-function-modo-c"><code>object is not iterable</code> ou <code>X.pop is not a function</code> (Modo C)<a class="headerlink" href="#object-is-not-iterable-ou-xpop-is-not-a-function-modo-c" title="Permanent link">&para;</a></h3>
+<p>Um clique morre no console e a tela não muda. É um <strong>dict</strong> sendo tratado como
+lista.</p>
+<ul>
+<li><strong><code>dict(outro)</code></strong> compilava para <code>Object.fromEntries(outro)</code>, que exige um
+  iterável de pares e explode num mapeamento. O compilador não sabe qual dos dois
+  você tem — <code>dict(pares)</code> também é legítimo — então desde 0.93.0 a decisão é em
+  runtime.</li>
+<li><strong><code>d.pop(chave, default)</code></strong> caía no <code>pop</code> de array, que num objeto não existe.</li>
+</ul>
+<p>Medidos no <code>examples/form</code>, cujo submit morria seis vezes por clique com a página
+renderizada e o formulário inerte.</p>
+<hr />
+<h3 id="_patternmatch-is-not-a-function-modo-c"><code>_pattern.match is not a function</code> (Modo C)<a class="headerlink" href="#_patternmatch-is-not-a-function-modo-c" title="Permanent link">&para;</a></h3>
+<p>O validador com <code>re.compile(...)</code> morre, mas o mesmo código com atribuição sem
+anotação funciona.</p>
+<p>O compilador rastreia qual nome guarda um padrão compilado — é isso que deixa
+<code>.match()</code> virar o helper certo sem sequestrar um <code>.match()</code> alheio — mas só
+rastreava a forma <strong>sem</strong> anotação. <code>_pattern: re.Pattern[str] = re.compile(…)</code>,
+que é a forma que as regras de estilo deste repo pedem, perdia o rastro e emitia
+<code>.match</code> cru num <code>RegExp</code>, que não tem esse método. Corrigido em 0.93.0; vale
+também para <code>form: Form = Form(…)</code>.</p>
+<hr />
+<h3 id="cisupper-is-not-a-function-modo-c"><code>c.isupper is not a function</code> (Modo C)<a class="headerlink" href="#cisupper-is-not-a-function-modo-c" title="Permanent link">&para;</a></h3>
+<p>A tabela de predicados de <code>str</code> do Modo C tinha <code>isdigit</code>/<code>isalpha</code>/<code>isalnum</code>/
+<code>isspace</code> e faltavam os de caixa. Adicionados em 0.93.0, com a semântica do
+Python: exige ao menos um caractere com caixa, então <code>"1".isupper()</code> é <code>False</code>.</p>
+<hr />
+<h3 id="themefrom_seed-is-not-a-function-modo-c"><code>Theme.from_seed is not a function</code> (Modo C)<a class="headerlink" href="#themefrom_seed-is-not-a-function-modo-c" title="Permanent link">&para;</a></h3>
+<p>Página em branco, um erro só no console, e o build tinha passado.</p>
+<p><code>_served.py</code> responde "o cliente exporta esse nome?" — não responde "esse nome
+tem esse método?". <code>Theme</code> <strong>é</strong> servido (o do Modo C carrega o modo), mas a
+paleta Material 3 semeada não é portada: quem pinta os tokens é a folha de
+estilo base.</p>
+<p>Desde 0.92.0 isso é <strong>erro de compilação</strong> com <code>arquivo:linha</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>the client&#39;s own object carries no such member
+</span></code></pre></div>
+<p>O manifesto de membros (<code>tempestweb/transpile/_members.py</code>) é gerado
+introspectando o cliente no Node, que é a única fonte honesta — o JS é o que o
+browser carrega. <code>Color.from_hex</code>, <code>Edge.all</code> e <code>Edge.symmetric</code> continuam
+passando, porque esses o cliente carrega de verdade.</p>
+<hr />
+<h3 id="invalid-left-hand-side-in-assignment-modo-c"><code>Invalid left-hand side in assignment</code> (Modo C)<a class="headerlink" href="#invalid-left-hand-side-in-assignment-modo-c" title="Permanent link">&para;</a></h3>
+<p>Um clique não faz nada e o console mostra isso. É <code>xs[:] = [...]</code>.</p>
+<p>Uma fatia <strong>lê</strong> como <code>.slice(...)</code>, então a atribuição saía
+<code>xs.slice(0) = [...]</code> — que <em>parseia</em>, e por isso o <code>node --check</code> do build
+passava. Corrigido em 0.92.0: vira <code>xs.splice(0, xs.length, ...novo)</code>, que é a
+substituição no lugar que o Python faz. Fatia parcial (<code>xs[1:3] = …</code>) é recusada
+no build, porque ela pode crescer ou encolher a lista.</p>
+<hr />
+<h3 id="o-on_change-do-componente-nao-dispara-modo-c">O <code>on_change</code> do componente não dispara (Modo C)<a class="headerlink" href="#o-on_change-do-componente-nao-dispara-modo-c" title="Permanent link">&para;</a></h3>
+<p>O componente aparece, o texto que você digita fica na caixa, e o handler nunca
+roda — clicar em "Entrar" não faz nada.</p>
+<p>Os props de widget viajam em <code>camelCase</code> no builder gerado (<code>on_submit</code> vira
+<code>onSubmit</code>), e a renomeação era decidida resolvendo o nome no <code>tempest_core</code>.
+Um componente que só existe no facade — <code>LoginForm</code>, <code>SignupForm</code>, <code>TextField</code>,
+<code>EmailField</code>, <code>PasswordField</code> — não resolvia lá, então os props saíam no
+<code>snake_case</code> do fio e o builder, que desestrutura <code>camelCase</code>, descartava
+<strong>todos os handlers em silêncio</strong>.</p>
+<p>Corrigido em 0.90.0 — o nome é procurado no <code>tempest_core</code> e depois em
+<code>tempestweb.components</code>. Como efeito colateral bom, o kwarg desconhecido volta
+a ser recusado no build: <code>LoginForm(subtitle="x")</code> agora falha com
+<code>arquivo:linha</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.90.0&quot;</span>
+</span></code></pre></div>
+<hr />
+<h3 id="colorfrom_hex-is-not-a-function-class-constructor-x-cannot-be-invoked-without-new"><code>Color.from_hex is not a function</code> / <code>Class constructor X cannot be invoked without 'new'</code><a class="headerlink" href="#colorfrom_hex-is-not-a-function-class-constructor-x-cannot-be-invoked-without-new" title="Permanent link">&para;</a></h3>
+<p>Página em branco, um erro só no console, e o build tinha passado.</p>
+<ul>
+<li><strong><code>Color.from_hex</code></strong>: no core, <code>Color</code> é um modelo com o classmethod
+  <code>from_hex</code> — o jeito de escrever cor literal (65 chamadas nos exemplos). O
+  Modo C exportava só a fábrica, então a chamada compilava e morria na
+  montagem. Portado em 0.90.0.</li>
+<li><strong><code>field(default_factory=OutraDataclass)</code></strong>: dataclass compila para classe
+  JS, e chamar classe sem <code>new</code> é <code>TypeError</code> duro. O default aninhado saía
+  <code>(Address)()</code> e o app morria no primeiro <code>makeState()</code>. Corrigido em 0.90.0.</li>
+</ul>
+<p>Os dois são a mesma família do <code>Edge</code> que não era chamável (0.86.0): valor do
+core cujo helper faltava no cliente. O guard de build roda <code>node --check</code>, que
+faz <em>parse</em> sem executar — por isso passavam.</p>
+<hr />
+<h3 id="o-campo-com-mensagem-de-erro-nao-fica-vermelho-modo-c">O campo com mensagem de erro não fica vermelho (Modo C)<a class="headerlink" href="#o-campo-com-mensagem-de-erro-nao-fica-vermelho-modo-c" title="Permanent link">&para;</a></h3>
+<p>O <code>Input</code> mostra a mensagem embaixo, mas a borda e o texto continuam na cor
+normal — em Modo A ou B, o mesmo código pinta os dois de vermelho.</p>
+<p>Um campo com <code>error</code> preenchido está <strong>inválido</strong>, e o core repinta a borda e o
+texto no papel <code>error</code> <strong>na hora de construir</strong>. Essa regra mora no estilo
+construído, não na folha de estilo, então o builder do Modo C, que é
+passthrough, a perdia em silêncio: o campo compilava, montava e mentia.</p>
+<p>Corrigido em 0.88.0 — <code>Input</code> resolve por <code>resolveFieldStyle</code>, que aplica a
+regra do core (borda de 1px no papel <code>error</code>, <code>SideBorder</code> só embaixo quando o
+<code>field_variant</code> é <code>flushed</code>, e o <code>style</code> do chamador ainda ganha por último).</p>
+<p>Se você vê isso, atualize o pacote:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.88.0&quot;</span>
+</span></code></pre></div>
+<hr />
+<h3 id="o-app-carrega-com-a-versao-antiga-do-codigo">O app carrega com a versão <strong>antiga</strong> do código<a class="headerlink" href="#o-app-carrega-com-a-versao-antiga-do-codigo" title="Permanent link">&para;</a></h3>
+<p>Nenhum erro, nenhum aviso: você reconstruiu, recarregou, e a correção não está
+lá. É o <strong>service worker</strong>.</p>
+<p>Por decisão de projeto o worker não chama <code>skipWaiting</code> — quem controla a
+atualização é a página, com um prompt para o usuário. A consequência em
+desenvolvimento é que, depois de um <code>build</code>, o worker novo instala mas fica
+<strong>esperando</strong>, e o antigo continua servindo o app-shell do cache dele. Um F5
+comum não troca: a aba segue controlada pelo worker velho.</p>
+<p>Diagnóstico e correção, no Chrome DevTools → <strong>Application</strong> → <strong>Service
+Workers</strong>:</p>
+<ol>
+<li>Se aparecer um worker com o rótulo <strong>waiting to activate</strong>, é isso.</li>
+<li>Marque <strong>Update on reload</strong> enquanto estiver desenvolvendo — cada reload
+   passa a ativar o worker novo.</li>
+<li>Para limpar de vez: <strong>Unregister</strong>, e em <strong>Application → Storage</strong> use
+   <strong>Clear site data</strong>, então recarregue.</li>
+</ol>
+<p>Em produção o caminho é o outro: a página detecta o worker esperando e oferece o
+prompt de atualização, que envia <code>{type:"SKIP_WAITING"}</code>.</p>
+<p>Referência: <a href="../advanced/pwa/">PWA e offline</a>.</p>
+<hr />
+<h2 id="render-e-patches">Render e patches<a class="headerlink" href="#render-e-patches" title="Permanent link">&para;</a></h2>
+<h3 id="patch-path-out-of-range-e-a-tela-fica-faltando-pedaco"><code>patch path out of range</code> — e a tela fica faltando pedaço<a class="headerlink" href="#patch-path-out-of-range-e-a-tela-fica-faltando-pedaco" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>RangeError: tempestweb: patch path out of range at index 1 (path [0, 1],
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>step 1): div[data-tw-key=&quot;appbar-actions&quot;] has 1 children [button[data-tw-key=&quot;…&quot;]]
+</span></code></pre></div>
+<p>O Python calculou um patch endereçando um nó que o cliente não tem. Um patch é
+uma caminhada por índices de filho, então quando um passo não resolve o lote
+<strong>para ali</strong>: a tela fica com o que já tinha, faltando exatamente o que o resto
+do lote carregava — um botão, uma coluna de tabela, um campo de formulário.</p>
+<p>O sintoma é traiçoeiro porque <strong>não parece erro</strong>: a tela renderiza, só que
+incompleta. Só o console reclama.</p>
+<p><strong>O que a mensagem te dá.</strong> Ela nomeia o path inteiro, qual passo falhou, qual
+nó o cliente tem ali (pelo <code>data-tw-key</code>, o mesmo identificador da IR) e quantos
+filhos ele de fato tem. Compare com a árvore que o seu <code>view()</code> constrói: se o
+pai tem menos filhos do que deveria, algum lote anterior não chegou.</p>
+<p><strong>Como investigar.</strong> Ligue o log do stream de patches pelo console — a flag é
+lida a cada lote, então funciona numa página que já está com problema:</p>
+<div class="language-js highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nb">globalThis</span><span class="p">.</span><span class="nx">__tempestweb_debug</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+</span></code></pre></div>
+<p>A partir daí cada lote sai numerado no console, e o lote que falhar vem
+acompanhado de um outline da árvore que o cliente tem.</p>
+<div class="admonition check">
+<p class="admonition-title">O cliente se repara sozinho</p>
+<p>Quando um lote não aplica, o cliente pede um <strong>resync</strong> e o Python responde
+com a scene inteira num <code>Replace</code> de raiz. Vale nos três modos — o Modo A
+ganhou isso na 0.102.0; antes dela, um patch que falhasse deixava a tela
+truncada até o reload.</p>
+</div>
+<hr />
+<h2 id="conexao-modo-b">Conexão (Modo B)<a class="headerlink" href="#conexao-modo-b" title="Permanent link">&para;</a></h2>
+<h3 id="websocket-disconnected-sse-transport-is-closed"><code>websocket disconnected</code> / <code>sse transport is closed</code><a class="headerlink" href="#websocket-disconnected-sse-transport-is-closed" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>websocket disconnected
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>sse transport is closed
+</span></code></pre></div>
+<p>O cliente sumiu (aba fechada, rede caiu, proxy cortou) e algo tentou escrever no
+transporte depois disso. Como erro de servidor é esperado e não exige ação. Se
+acontece o tempo todo em produção com usuários ativos, olhe o <strong>reverse proxy</strong>:
+timeout de idle curto ou falta do upgrade de WebSocket derruba conexões
+saudáveis.</p>
+<p>Se a sua infraestrutura simplesmente não deixa WebSocket passar, troque o shell
+por SSE — está em <a href="../advanced/deploy/#infra-que-bloqueia-websocket-troque-o-shell-por-sse">Deploy</a>.</p>
+<h3 id="o-editor-nao-completa-nada-de-tempestweb">O editor não completa nada de <code>tempestweb</code><a class="headerlink" href="#o-editor-nao-completa-nada-de-tempestweb" title="Permanent link">&para;</a></h3>
+<p>O mypy trata tudo como <code>Any</code> e o autocomplete não sugere nada. Isso é sintoma de
+uma versão <strong>anterior à 0.64.0</strong>, que não trazia o marcador <code>py.typed</code> — sem
+ele, a PEP 561 manda o verificador ignorar os tipos, por mais anotado que o
+pacote esteja.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>tempestweb
+</span></code></pre></div>
+<hr />
+<h2 id="desenvolvendo-o-tempestweb">Desenvolvendo o tempestweb<a class="headerlink" href="#desenvolvendo-o-tempestweb" title="Permanent link">&para;</a></h2>
+<h3 id="module_not_found-ao-rodar-os-testes-de-cliente"><code>MODULE_NOT_FOUND</code> ao rodar os testes de cliente<a class="headerlink" href="#module_not_found-ao-rodar-os-testes-de-cliente" title="Permanent link">&para;</a></h3>
+<p>A forma com diretório quebra no Node 24+:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>node<span class="w"> </span>--test<span class="w"> </span>tests/client/<span class="w">        </span><span class="c1"># ❌ MODULE_NOT_FOUND</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>node<span class="w"> </span>--test<span class="w"> </span><span class="s2">&quot;tests/client/*.test.js&quot;</span><span class="w">   </span><span class="c1"># ✅</span>
+</span></code></pre></div>
+<p>Use sempre o glob, entre aspas para o shell não expandir antes.</p>
+<hr />
+<h3 id="ctrl-c-no-tempestweb-dev-nao-devolvia-o-terminal"><code>Ctrl-C</code> no <code>tempestweb dev</code> não devolvia o terminal<a class="headerlink" href="#ctrl-c-no-tempestweb-dev-nao-devolvia-o-terminal" title="Permanent link">&para;</a></h3>
+<p>Com uma aba do app aberta o processo <strong>não terminava</strong>: seguia vivo depois de
+60 s, e um segundo <code>Ctrl-C</code> também não resolvia — só <code>kill -9</code>. Sem nenhuma aba
+aberta ele saía em 0,3 s, o que fazia a demora parecer aleatória. Era o contrário
+de aleatório: dependia de você estar <em>usando</em> o app.</p>
+<p>Duas peças se somavam. O canal de livereload é um gerador sem fim parado em
+<code>ReloadSignal.wait()</code>, então enquanto a aba vive há uma resposta HTTP em curso; o
+desligamento gracioso do uvicorn espera as respostas em curso, e o
+<code>timeout_graceful_shutdown</code> no default é <strong>sem limite</strong>. O browser esperava o
+servidor e o servidor esperava o browser. Em paralelo, <code>_serve_dev_static</code>
+esperava servidor e watcher com <code>asyncio.gather</code>, e o <code>watchfiles.awatch</code> — que
+só termina por cancelamento — segurava o processo mesmo depois de o servidor sair.</p>
+<p>Desde 0.131.0 o hub de reload fecha quando o desligamento começa, servidor e
+watcher se derrubam mutuamente, e o timeout fica limitado. Medido: de "nunca"
+para <strong>0,3 s</strong>, com o reload intacto.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;tempestweb&gt;=0.131.0&quot;</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Em versão anterior, feche a aba antes do <code>Ctrl-C</code></p>
+<p>Fechar a aba encerra a conexão que o servidor está esperando, e o processo sai
+em 0,3 s. <code>Ctrl-\</code> (SIGQUIT) também mata na hora.</p>
+</div>
+<hr />
+<h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Mensagem de extra faltando</strong> já contém o comando — leia-a antes de procurar
+  aqui.</li>
+<li><strong>Ponte nativa ausente</strong> significa "não há browser deste lado": teste, script
+  ou bootstrap incompleto.</li>
+<li><strong>Interface travada sem erro</strong> é o dispatch serial; a resposta é <code>spawn</code>.</li>
+<li><strong><code>patch path out of range</code></strong> é árvore do cliente divergindo da do Python; a
+  mensagem diz qual nó, e <code>__tempestweb_debug</code> mostra o stream inteiro.</li>
+<li><strong>Tela que não muda</strong> é mutação sem <code>set_state</code>.</li>
+<li><strong>Código velho depois do build</strong> é o service worker esperando; ligue <em>Update
+  on reload</em> durante o desenvolvimento.</li>
+<li><strong>Não achou aqui?</strong> Veja o <a href="../faq/">FAQ</a> ou
+  <a href="https://github.com/mauriciobenjamin700/tempestweb/issues">abra uma issue</a>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Rodapé" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: Arquitetura">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                Arquitetura
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../faq/" class="md-footer__link md-footer__link--next" aria-label="Próximo: Perguntas frequentes">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Próximo
+              </span>
+              <div class="md-ellipsis">
+                Perguntas frequentes
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Mauricio Benjamin — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempestweb" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -407,6 +407,19 @@ uv venv && uv pip install -e ".[dev,server,cli]"
 make check          # ruff + mypy + pytest + JS (jsdom) tests
 ```
 
+## Release
+
+Releases run on the maintainer's machine; nothing depends on GitHub Actions.
+
+```bash
+make publish VERSION=X.Y.Z DRY_RUN=1   # every check and the build, no upload
+make publish VERSION=X.Y.Z             # asks for the PyPI token, or reads it from stdin
+make docs-deploy                       # builds the site and pushes it to gh-pages
+```
+
+`make publish` runs from a clean checkout of the pushed tag, `make docs-deploy`
+from a clean checkout of `origin/main`.
+
 ## Layout
 
 | Path | What |

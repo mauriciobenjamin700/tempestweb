@@ -135,6 +135,10 @@ node --test "tests/client/*.test.js"      # jsdom; a forma com diretório quebra
 uv run --frozen --extra docs mkdocs build --strict   # quando tocar docs
 ```
 
+Release e site saem desta máquina, sem GitHub Actions: `make publish VERSION=X.Y.Z`
+(checkout limpo da tag empurrada; token no prompt ou no stdin) e `make docs-deploy`
+(checkout limpo da `origin/main`). `DRY_RUN=1` ensaia os dois sem publicar.
+
 Mudança que afeta **UI renderizada** (CSS, layout, componente, tema, gesto,
 responsividade) fecha na skill **`validate-implementation`**: gate + Chrome real
 (Chrome DevTools MCP + Playwright MCP), input de verdade, dois viewports, console

@@ -20,6 +20,7 @@ import builtins
 import json
 import re
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import Any
 
 import tempest_core
@@ -36,6 +37,7 @@ from tempestweb.transpile._native import (
 from tempestweb.transpile._served import SERVED_NAMES
 from tempestweb.transpile.errors import TranspileError
 from tempestweb.transpile.graph import absolute_target
+from tempestweb.transpile.signatures import Signature, declared_signatures
 
 __all__: list[str] = ["generate"]
 
@@ -148,7 +150,12 @@ _MODULE_CALLS: dict[str, dict[str, str]] = {
     },
     "base64": {"b64encode": "btoa", "b64decode": "atob"},
     # Runtime helpers, imported from ./runtime.js under a `$` alias.
-    "asyncio": {"sleep": "@sleep"},
+    # An emitted coroutine starts when it is called, so scheduling it is the call.
+    "asyncio": {
+        "create_task": "Promise.resolve",
+        "ensure_future": "Promise.resolve",
+        "sleep": "@sleep",
+    },
     "re": {
         "compile": "@compile",
         "findall": "@reFindall",
@@ -242,6 +249,15 @@ _REFUSED_MODULES: dict[str, str] = {
 # Builtin names a type alias may mention besides the type-only ones themselves
 # (`list[str]`, `dict[str, int]`, `tuple[int, ...]`).
 _BUILTIN_NAMES: frozenset[str] = frozenset(dir(builtins))
+
+# The container constructors called with nothing, and the literal each one is.
+_EMPTY_BUILTINS: dict[str, str] = {
+    "dict": "{}",
+    "frozenset": "new Set()",
+    "list": "[]",
+    "set": "new Set()",
+    "tuple": "[]",
+}
 
 
 # `@dataclass` options that change nothing about the emitted JS: the generated
@@ -371,8 +387,10 @@ def _param_names(
 ) -> list[str]:
     """Return a function's positional parameters, with their defaults.
 
-    Variadic (``*args``/``**kwargs``), keyword-only and positional-only params
-    are outside the subset — they would be silently dropped, so raise instead.
+    Variadic (``*args``/``**kwargs``) and positional-only params are outside the
+    subset — they would be silently dropped, so raise instead. Keyword-only
+    params become one trailing options object, which is how a call emits its
+    keywords.
 
     A **default** used to be dropped just as silently, and that one is load-bearing:
     ``def make_toggle(i: int = index)`` is what Python's docs teach for capturing a
@@ -392,7 +410,8 @@ def _param_names(
             a default is refused rather than silently stripped.
 
     Returns:
-        The parameter list, each entry ``name`` or ``name = default``.
+        The parameter list, each entry ``name`` or ``name = default``, and last
+        the destructured keyword-only parameters, when there are any.
 
     Raises:
         TranspileError: If the signature uses an unsupported parameter form.
@@ -403,25 +422,31 @@ def _param_names(
             node,
             filename,
         )
-    if args.kwonlyargs or getattr(args, "posonlyargs", []):
+    if getattr(args, "posonlyargs", []):
         raise TranspileError(
-            "keyword-only / positional-only parameters are not supported",
-            node,
-            filename,
+            "positional-only parameters are not supported", node, filename
         )
-    names = [a.arg for a in args.args]
-    if not args.defaults:
-        return names
-    if render is None:
+    defaulted = bool(args.defaults) or any(d is not None for d in args.kw_defaults)
+    if defaulted and render is None:
         raise TranspileError(
             "a parameter default is not supported here",
             node,
             filename,
         )
-    # `defaults` aligns to the *last* parameters.
-    first = len(names) - len(args.defaults)
-    for offset, default in enumerate(args.defaults):
-        names[first + offset] = f"{names[first + offset]} = {render(default)}"
+    names = [a.arg for a in args.args]
+    if render is not None:
+        # `defaults` aligns to the *last* parameters.
+        first = len(names) - len(args.defaults)
+        for offset, default in enumerate(args.defaults):
+            names[first + offset] = f"{names[first + offset]} = {render(default)}"
+    if args.kwonlyargs:
+        members = [
+            _js_name(a.arg)
+            if default is None or render is None
+            else f"{_js_name(a.arg)} = {render(default)}"
+            for a, default in zip(args.kwonlyargs, args.kw_defaults, strict=True)
+        ]
+        names.append(f"{{ {', '.join(members)} }} = {{}}")
     return names
 
 
@@ -657,6 +682,33 @@ def _hoisted_names(stmts: list[ast.stmt]) -> set[str]:
     return hoisted
 
 
+def _inner_names(tree: ast.Module) -> set[str]:
+    """Return every name bound inside a function, class or comprehension.
+
+    Args:
+        tree: The parsed module.
+
+    Returns:
+        Parameters, assigned names and nested definitions, at any depth below
+        the top level.
+    """
+    names: set[str] = set()
+    for top in tree.body:
+        for node in ast.walk(top):
+            if isinstance(node, ast.arg):
+                names.add(node.arg)
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+                if not isinstance(top, ast.Assign | ast.AnnAssign):
+                    names.add(node.id)
+            elif (
+                isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+                and node is not top
+                and not isinstance(top, ast.ClassDef)
+            ):
+                names.add(node.name)
+    return names
+
+
 class _Generator:
     """Single-module AST-to-JS emitter.
 
@@ -671,6 +723,9 @@ class _Generator:
         module_name: str = "",
         module_is_package: bool = False,
         local_modules: Mapping[str, frozenset[str]] | None = None,
+        signatures: Mapping[str, Mapping[str, Signature]] | None = None,
+        namespaces: Mapping[str, str] | None = None,
+        exports: Mapping[str, frozenset[str]] | None = None,
     ) -> None:
         """Initialize the generator.
 
@@ -684,8 +739,26 @@ class _Generator:
                 project module the build is emitting alongside this one. A name
                 imported from one of these is emitted as an ES import of the
                 sibling module instead of being refused as unserved.
+            signatures: Dotted name → what each name of that module accepts, so
+                a call binds its arguments the way Python does.
+            namespaces: Local name → dotted module, for each submodule this
+                module imports whole.
+            exports: Dotted name → the names the sibling's emitted JS exports. A
+                type alias or an exception class is importable in Python and
+                absent here. A module missing from the mapping is not checked.
         """
         self.filename: str = filename
+        self.signatures: Mapping[str, Mapping[str, Signature]] = signatures or {}
+        self.namespaces: Mapping[str, str] = namespaces or {}
+        self.exports: Mapping[str, frozenset[str]] = exports or {}
+        # Names bound inside some function. A call to one may reach the local
+        # binding instead of the module-level callable, so it is not bound to a
+        # signature.
+        self.shadowed: set[str] = set()
+        # What this module's own JS exports, for the modules that import it.
+        self.exported: set[str] = set()
+        # Local name → the signature of the callable it names.
+        self.callables: dict[str, Signature] = {}
         self.module_name: str = module_name
         self.module_is_package: bool = module_is_package
         self.local_modules: Mapping[str, frozenset[str]] = local_modules or {}
@@ -702,6 +775,9 @@ class _Generator:
         # two ways Python marks a re-export: a redundant `import X as X`, or a
         # listing in `__all__`.
         self.reexported: set[str] = set()
+        # Local-imported names the sibling's JS does not export: a type alias or
+        # an exception class, which only annotations and `except` may use.
+        self.absent: set[str] = set()
         # Names the module declares itself. A re-export of a name that is also
         # declared here would be a duplicate `export`, which is a JS SyntaxError.
         self.declared_names: set[str] = set()
@@ -1420,6 +1496,29 @@ class _Generator:
         if method is not None:
             return method
         func = self.expr(node.func, indent)
+        if (
+            isinstance(node.func, ast.Name)
+            and node.func.id in _BUILTIN_NAMES
+            and node.func.id
+            not in (
+                self.declared_names
+                | self.shadowed
+                | self.local_names
+                | self.core_imports.keys()
+                | self.native_aliases.keys()
+                | self.native_imports.keys()
+            )
+        ):
+            raise TranspileError(
+                f"`{node.func.id}(...)` is not available in Mode C in this form",
+                node,
+                self.filename,
+            )
+        signature = self._callee_signature(node.func)
+        if signature is not None and not any(
+            isinstance(a, ast.Starred) for a in node.args
+        ):
+            return self._bound_call(func, node, signature, indent)
         if node.keywords and not node.args:
             return self._object_call(func, node, indent)
         parts = [self.expr(a, indent) for a in node.args]
@@ -1438,6 +1537,148 @@ class _Generator:
         )
         prefix = "new " if is_class else ""
         return f"{prefix}{func}({args})"
+
+    def _isinstance(self, node: ast.Call, indent: int) -> str:
+        """Emit ``isinstance(x, T)`` for the types JS can tell apart.
+
+        ``int`` and ``float`` are one type in JS, and a widget is a plain object,
+        so neither has an honest test.
+
+        Args:
+            node: The call node, with two arguments.
+            indent: The current indentation depth.
+
+        Returns:
+            The JS test.
+
+        Raises:
+            TranspileError: For any other type.
+        """
+        kind = node.args[1]
+        value = self.expr(node.args[0], indent)
+        if isinstance(kind, ast.Name):
+            if kind.id == "str":
+                return f'(typeof {value} === "string")'
+            if kind.id == "bool":
+                return f'(typeof {value} === "boolean")'
+            if kind.id == "dict":
+                return f"({value}?.constructor === Object)"
+            if kind.id == "list":
+                return f"Array.isArray({value})"
+            if kind.id in self.class_names and kind.id not in self.absent:
+                return f"({value} instanceof {self.expr(kind, indent)})"
+        raise TranspileError(
+            f"`isinstance(…, {ast.unparse(kind)})` is not available in Mode C "
+            "(only `str`, `bool`, `list`, `dict` or one of the app's dataclasses)",
+            node,
+            self.filename,
+        )
+
+    def _callee_signature(self, func: ast.expr) -> Signature | None:
+        """Return what a project callable accepts.
+
+        Args:
+            func: The expression being called.
+
+        Returns:
+            The signature of a module-level function or dataclass, reached by
+            name or through an imported submodule; None for anything else.
+        """
+        if isinstance(func, ast.Name):
+            return None if func.id in self.shadowed else self.callables.get(func.id)
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            module = self.namespaces.get(func.value.id)
+            if module is not None and func.value.id not in self.shadowed:
+                return self.signatures.get(module, {}).get(func.attr)
+        return None
+
+    def _bound_call(
+        self, func: str, node: ast.Call, signature: Signature, indent: int
+    ) -> str:
+        """Emit a call to a project callable, each argument in its parameter.
+
+        ``f(b=1)`` has to reach ``b`` and not the first parameter, and
+        ``Point(1, 2)`` has to name the fields the emitted constructor reads.
+        Emitted as written, both ran and lost the values.
+
+        Args:
+            func: The emitted callee.
+            node: The call node.
+            signature: What the callee accepts.
+            indent: The current indentation depth.
+
+        Returns:
+            The JS call.
+
+        Raises:
+            TranspileError: If the arguments do not fit the signature, which
+                Python refuses with a ``TypeError``.
+        """
+        name = ast.unparse(node.func)
+        if len(node.args) > len(signature.positional):
+            raise TranspileError(
+                f"`{name}` takes {len(signature.positional)} positional "
+                f"arguments, {len(node.args)} given",
+                node,
+                self.filename,
+            )
+        given: dict[str, ast.expr] = dict(
+            zip(signature.positional, node.args, strict=False)
+        )
+        for kw in node.keywords:
+            if kw.arg is None:
+                raise TranspileError("**kwargs is not supported", node, self.filename)
+            if kw.arg in given:
+                raise TranspileError(
+                    f"`{name}` got two values for `{kw.arg}`", node, self.filename
+                )
+            if kw.arg not in (*signature.positional, *signature.keyword_only):
+                raise TranspileError(
+                    f"`{name}` does not accept `{kw.arg}`", node, self.filename
+                )
+            given[kw.arg] = kw.value
+        missing = sorted(signature.required - given.keys())
+        if missing:
+            raise TranspileError(
+                f"`{name}` is missing `{'`, `'.join(missing)}`", node, self.filename
+            )
+        if signature.is_class:
+            opts = self._options(given, indent)
+            return f"new {func}({opts})"
+        positional = [p for p in signature.positional if p in given]
+        last = signature.positional.index(positional[-1]) + 1 if positional else 0
+        parts = [
+            self.expr(given[p], indent) if p in given else "undefined"
+            for p in signature.positional[:last]
+        ]
+        named = {k: v for k, v in given.items() if k in signature.keyword_only}
+        if named:
+            parts.extend(["undefined"] * (len(signature.positional) - last))
+            parts.append(self._options(named, indent))
+        return f"{func}({', '.join(parts)})"
+
+    def _options(self, given: Mapping[str, ast.expr], indent: int) -> str:
+        """Emit named values as the object literal a callee destructures.
+
+        Args:
+            given: Python name → value, in call order.
+            indent: The current indentation depth.
+
+        Returns:
+            The literal, one pair per line when a value spans lines; an empty
+            string when nothing is given.
+        """
+        if not given:
+            return ""
+        pairs = [
+            f"{_js_name(name)}: {self.expr(value, indent + 1)}"
+            for name, value in given.items()
+        ]
+        if not any("\n" in pair for pair in pairs):
+            return "{ " + ", ".join(pairs) + " }"
+        pad = _INDENT * (indent + 1)
+        body = ",\n".join(f"{pad}{pair}" for pair in pairs)
+        return f"{{\n{body},\n{_INDENT * indent}}}"
 
     def _builtin_call(self, node: ast.Call, indent: int) -> str | None:
         """Emit a Python builtin that maps to a JS idiom, or None if not a builtin.
@@ -1461,8 +1702,21 @@ class _Generator:
         if not isinstance(node.func, ast.Name) or node.keywords:
             return None
         name = node.func.id
+        if name == "isinstance" and len(node.args) == 2:
+            return self._isinstance(node, indent)
+        if (
+            name == "next"
+            and len(node.args) == 2
+            and isinstance(node.args[0], ast.GeneratorExp)
+        ):
+            # Only over a generator expression, which is emitted as an array: a
+            # real iterator would advance, and this does not.
+            found, default = (self.expr(a, indent) for a in node.args)
+            return f"({found}[0] ?? {default})"
         args = [self.expr(a, indent) for a in node.args]
         count = len(args)
+        if name == "print" and name not in self.declared_names:
+            return f"console.log({', '.join(args)})"
         if name == "range" and count in (1, 2, 3):
             return self._range(args)
         if name == "len" and count == 1:
@@ -1507,7 +1761,7 @@ class _Generator:
             # first render died — a blank screen from a green build.
             if name in ("list", "tuple"):
                 return f"[...{args[0]}]"
-            if name == "set":
+            if name in ("set", "frozenset"):
                 return f"new Set({args[0]})"
             if name == "dict":
                 # A mapping copy and a build-from-pairs are the same call in
@@ -1528,8 +1782,8 @@ class _Generator:
             if count == 2:
                 return f"{obj}[{attr}]"
             return f"{obj}[{attr}] ?? {self.expr(node.args[2], indent)}"
-        if count == 0 and name in ("list", "tuple", "dict", "set"):
-            empty = {"list": "[]", "tuple": "[]", "dict": "{}", "set": "new Set()"}
+        if count == 0 and name in _EMPTY_BUILTINS:
+            empty = _EMPTY_BUILTINS
             return empty[name]
         return None
 
@@ -2621,6 +2875,7 @@ class _Generator:
         # importable regardless of what the source module imported.
         importable: set[str] = {"State"}
         self._collect_boolean_names(tree)
+        self.shadowed = _inner_names(tree)
         top_level: list[ast.stmt] = []
         for node in tree.body:
             if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -2665,6 +2920,7 @@ class _Generator:
                     self.filename,
                 )
 
+        self.callables.update(declared_signatures(tree))
         if "State" in self.class_names:
             self.state_base = _STATE_BASE_ALIAS
         importable -= self.class_names
@@ -2676,13 +2932,17 @@ class _Generator:
             if isinstance(node, ast.ClassDef):
                 bodies.append(self._class(node))
                 self.referenced.add(self.state_base)
+                if not _is_exception_class(node):
+                    self.exported.add(node.name)
             elif isinstance(node, ast.Assign | ast.AnnAssign):
                 if self._is_type_alias(node):
                     continue
                 bodies.append(self._module_const(node))
+                self.exported.update(_declared_target_names(node))
             else:
                 assert isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                 bodies.append(self._function(node))
+                self.exported.add(node.name)
 
         imports = self._imports(self.referenced & importable)
         tables = [
@@ -2744,6 +3004,46 @@ class _Generator:
             )
         return f"export const {target.id} = {self.expr(value, 0)};"
 
+    def _is_type_union(self, value: ast.expr) -> bool:
+        """Whether an expression is a union of types, such as ``str | Widget``.
+
+        Args:
+            value: The assigned expression.
+
+        Returns:
+            True for a ``|`` whose every side names a type or is ``None``.
+        """
+        if not isinstance(value, ast.BinOp) or not isinstance(value.op, ast.BitOr):
+            return False
+
+        def names_type(side: ast.expr) -> bool:
+            """Whether one side of the union is a type.
+
+            Args:
+                side: The operand.
+
+            Returns:
+                True when it is.
+            """
+            if isinstance(side, ast.BinOp):
+                return self._is_type_union(side)
+            if isinstance(side, ast.Subscript):
+                return names_type(side.value)
+            if isinstance(side, ast.Constant):
+                return side.value is None
+            if not isinstance(side, ast.Name):
+                return False
+            name = side.id
+            core = getattr(tempest_core, self.core_imports.get(name, ""), None)
+            return (
+                name in self.type_only
+                or name in self.class_names
+                or isinstance(getattr(builtins, name, None), type)
+                or isinstance(core, type)
+            )
+
+        return names_type(value.left) and names_type(value.right)
+
     def _is_type_alias(self, node: ast.Assign | ast.AnnAssign) -> bool:
         """Whether a module-level assignment is a type alias, and record it.
 
@@ -2772,10 +3072,17 @@ class _Generator:
         if value is None:
             return False
         names = {n.id for n in ast.walk(value) if isinstance(n, ast.Name)}
-        if not names & self.type_only:
-            return False
-        if names - self.type_only - _BUILTIN_NAMES - set(self.native_enums):
-            return False
+        if not self._is_type_union(value):
+            if not names & self.type_only:
+                return False
+            core_types = {
+                name
+                for name, origin in self.core_imports.items()
+                if isinstance(getattr(tempest_core, origin, None), type)
+            }
+            known = self.type_only | self.class_names | core_types | _BUILTIN_NAMES
+            if names - known - set(self.native_enums):
+                return False
         targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
         for target in targets:
             if isinstance(target, ast.Name):
@@ -2796,7 +3103,10 @@ class _Generator:
             node: The import node, for the diagnostic's line.
         """
         bound = self.local_imports.setdefault(module, {})
+        accepted = self.signatures.get(module, {})
         for alias in node.names:
+            if (alias.asname or alias.name) in self.namespaces:
+                continue
             if alias.asname is not None and alias.asname == alias.name:
                 self.reexported.add(alias.name)
             if alias.name == "*":
@@ -2813,6 +3123,13 @@ class _Generator:
             self.import_nodes[local] = node
             if alias.name in self.local_modules[module]:
                 self.class_names.add(local)
+            if alias.name in accepted:
+                self.callables[local] = accepted[alias.name]
+            exports = self.exports.get(module)
+            if exports is not None and alias.name not in exports:
+                self.type_only.add(local)
+                self.reexported.discard(local)
+                self.absent.add(local)
 
     def _bind_module(self, module: str, local: str, node: ast.stmt) -> None:
         """Bind a module name for `import x` / `import x as y`.
@@ -2874,8 +3191,11 @@ class _Generator:
             target = absolute_target(
                 node, self.module_name, is_package=self.module_is_package
             )
-            if target in self.local_modules:
-                self._import_local(target, node)
+            if target in self.local_modules or all(
+                (a.asname or a.name) in self.namespaces for a in node.names
+            ):
+                if target in self.local_modules:
+                    self._import_local(target, node)
                 return
         if module == "dataclasses":
             for alias in node.names:
@@ -2906,7 +3226,10 @@ class _Generator:
                     )
                 self.native_imports[alias.asname or alias.name] = _NATIVE_NAMESPACE
             return
-        if module == _NATIVE_MODULE:
+        if module == _NATIVE_MODULE or (
+            module == f"{_NATIVE_MODULE}.dispatch"
+            and all(alias.name == "NativeError" for alias in node.names)
+        ):
             self._import_native_root(node)
             return
         if module.startswith(f"{_NATIVE_MODULE}."):
@@ -2953,8 +3276,8 @@ class _Generator:
                 )
             raise TranspileError(
                 f"import from {module!r} is not supported "
-                "(only tempest_core, `tempestweb.components` "
-                "and `tempestweb.native`)",
+                "(only tempest_core, `tempestweb.components`, "
+                "`tempestweb.presets` and `tempestweb.native`)",
                 node,
                 self.filename,
             )
@@ -3178,6 +3501,10 @@ class _Generator:
         if validators:
             module = "./validators.js"
             lines.append(f'import {{ {", ".join(validators)} }} from "{module}";')
+        for local, module in sorted(self.namespaces.items()):
+            if local in self.referenced:
+                specifier = local_module_specifier(module)
+                lines.append(f'import * as {local} from "{specifier}";')
         for source in sorted(self.local_imports):
             bound = sorted(self.local_imports[source].items())
             target = local_module_specifier(source)
@@ -3191,8 +3518,15 @@ class _Generator:
             passed_on = [
                 exported if local == exported else f"{exported} as {local}"
                 for local, exported in bound
-                if local in self.reexported and local not in self.declared_names
+                if local in self.reexported
+                and local not in self.declared_names
+                and local not in self.absent
             ]
+            self.exported.update(
+                local
+                for local in self.local_imports[source]
+                if local in self.reexported - self.declared_names - self.absent
+            )
             if passed_on:
                 lines.append(f'export {{ {", ".join(passed_on)} }} from "{target}";')
         return "\n".join(lines)
@@ -3488,6 +3822,8 @@ def generate(
 ) -> str:
     """Transpile a Python module source string into native-JS module source.
 
+    See :func:`generate_module` for a module emitted alongside its siblings.
+
     Args:
         source: The Python source to transpile.
         filename: The source file name (used in error diagnostics and the banner).
@@ -3505,15 +3841,74 @@ def generate(
     Raises:
         TranspileError: If the module uses a construct outside the subset.
     """
+    return generate_module(
+        source,
+        filename,
+        banner=banner,
+        module_name=module_name,
+        module_is_package=module_is_package,
+        local_modules=local_modules,
+    ).source
+
+
+@dataclass(frozen=True)
+class EmittedModule:
+    """One transpiled module.
+
+    Attributes:
+        source: The generated JavaScript, banner included.
+        exports: The names it exports, as Python spells them.
+    """
+
+    source: str
+    exports: frozenset[str]
+
+
+def generate_module(
+    source: str,
+    filename: str = "<source>",
+    *,
+    banner: str | None = None,
+    module_name: str = "",
+    module_is_package: bool = False,
+    local_modules: Mapping[str, frozenset[str]] | None = None,
+    signatures: Mapping[str, Mapping[str, Signature]] | None = None,
+    namespaces: Mapping[str, str] | None = None,
+    exports: Mapping[str, frozenset[str]] | None = None,
+) -> EmittedModule:
+    """Transpile one module of a project.
+
+    Args:
+        source: The Python source to transpile.
+        filename: The source file name (used in error diagnostics and the banner).
+        banner: Optional leading comment line; when omitted a default GENERATED
+            banner naming `filename` is emitted.
+        module_name: This module's dotted name.
+        module_is_package: Whether the module is a package's ``__init__.py``.
+        local_modules: Dotted name → declared class names, per sibling module.
+        signatures: Dotted name → what each name of that module accepts.
+        namespaces: Local name → dotted module, per submodule imported whole.
+        exports: Dotted name → what the sibling's emitted JS exports.
+
+    Returns:
+        The generated source and the names it exports.
+
+    Raises:
+        TranspileError: If the module uses a construct outside the subset.
+    """
     tree = ast.parse(source, filename=filename)
-    body = _Generator(
+    generator = _Generator(
         filename,
         module_name=module_name,
         module_is_package=module_is_package,
         local_modules=local_modules,
-    ).module(tree)
+        signatures=signatures,
+        namespaces=namespaces,
+        exports=exports,
+    )
+    body = generator.module(tree)
     default_banner = (
         f"// GENERATED from {filename} by tempestweb transpile (Mode C). Do not edit."
     )
     head = banner if banner is not None else default_banner
-    return f"{head}\n\n{body}"
+    return EmittedModule(f"{head}\n\n{body}", frozenset(generator.exported))

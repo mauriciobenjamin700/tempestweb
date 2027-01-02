@@ -10,7 +10,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from tempestweb.transpile.codegen import generate, local_module_specifier
+from tempestweb.transpile.codegen import (
+    generate,
+    generate_module,
+    local_module_specifier,
+)
 from tempestweb.transpile.errors import TranspileError
 from tempestweb.transpile.graph import LocalModule, resolve_graph
 
@@ -103,6 +107,8 @@ def transpile_project(
     exported: Mapping[str, frozenset[str]] = {
         module.name: module.classes for module in modules
     }
+    signatures = {module.name: module.signatures for module in modules}
+    emitted_names: dict[str, frozenset[str]] = {}
     taken = reserved | {entry_filename}
     output: dict[str, str] = {}
     for module in modules:
@@ -118,12 +124,17 @@ def transpile_project(
                 None,
                 module.path.name,
             )
-        output[name] = generate(
+        emitted = generate_module(
             module.source,
             module.path.name,
             banner=banner if module.is_entry else None,
             module_name=module.name,
             module_is_package=module.is_package,
             local_modules=exported,
+            signatures=signatures,
+            namespaces=module.namespaces,
+            exports=emitted_names,
         )
+        output[name] = emitted.source
+        emitted_names[module.name] = emitted.exports
     return output

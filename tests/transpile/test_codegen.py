@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from tempestweb.transpile import TranspileError, transpile_source
+from tempestweb.transpile import TranspileError, transpile_project, transpile_source
 
 BARE = ""  # empty banner keeps assertions focused on the body
 
@@ -87,9 +89,7 @@ def test_a_python_only_package_is_refused_naming_the_modules_it_serves() -> None
         )
     message = str(exc.value)
     assert "app.py:1: import from 'tempestweb.tabular' is not supported" in message
-    assert (
-        "only tempest_core, `tempestweb.components` and `tempestweb.native`" in message
-    )
+    assert "only tempest_core, `tempestweb.components`, `tempestweb.presets`" in message
     assert "Mode A" not in message and "Mode B" not in message
 
 
@@ -1876,3 +1876,115 @@ def test_an_exception_class_declares_a_name_and_emits_nothing() -> None:
     )
     assert "class ApiError" not in js
     assert 'Object.assign(new Error("nope"), { name: "ApiError" })' in js
+
+
+def _emit_project(tmp_path: Path, files: dict[str, str]) -> dict[str, str]:
+    """Write a project and transpile it from ``app.py``.
+
+    Args:
+        tmp_path: Where to write it.
+        files: Relative path to source.
+
+    Returns:
+        Artifact name to emitted JS.
+    """
+    for name, source in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+    return transpile_project(tmp_path / "app.py", tmp_path)
+
+
+def test_arguments_reach_the_parameter_python_gives_them() -> None:
+    """By name, by position and past a skipped default; all used to be lost."""
+    js = transpile_source(
+        "from dataclasses import dataclass\n"
+        "@dataclass\n"
+        "class Point:\n"
+        "    x: int\n"
+        "    y: int = 0\n"
+        "def f(a, b=1, c=2, *, d, e=3):\n"
+        "    return a\n"
+        "def g():\n"
+        "    return [Point(1, 2), f(c=5, a=4, d=6), f(7, d=8)]\n"
+    )
+    assert "function f(a, b = 1, c = 2, { d, e = 3 } = {})" in js
+    assert "new Point({ x: 1, y: 2 })" in js
+    assert "f(4, undefined, 5, { d: 6 })" in js
+    assert "f(7, undefined, undefined, { d: 8 })" in js
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [
+        ("f(1, 2)", "takes 1 positional"),
+        ("f(1, z=2)", "does not accept `z`"),
+        ("f(1, a=2, k=3)", "two values for `a`"),
+        ("f(1)", "is missing `k`"),
+    ],
+)
+def test_a_call_python_refuses_is_refused_at_build(call: str, message: str) -> None:
+    with pytest.raises(TranspileError, match=message):
+        transpile_source(
+            f"def f(a, *, k):\n    return a\ndef g():\n    return {call}\n"
+        )
+
+
+def test_a_parameter_named_like_a_function_keeps_its_own_call() -> None:
+    js = transpile_source(
+        "def send(a, b):\n    return a\ndef g(send):\n    return send(1)\n"
+    )
+    assert "return send(1);" in js
+
+
+def test_isinstance_is_emitted_or_refused() -> None:
+    js = transpile_source("def f(v):\n    return isinstance(v, str)\n")
+    assert 'typeof v === "string"' in js
+    with pytest.raises(TranspileError, match="isinstance"):
+        transpile_source("def f(v):\n    return isinstance(v, int)\n")
+
+
+def test_a_builtin_with_no_js_counterpart_is_refused() -> None:
+    """It used to compile and throw ``ReferenceError`` on the page."""
+    with pytest.raises(TranspileError, match="hash"):
+        transpile_source("def f(v):\n    return hash(v)\n")
+
+
+def test_a_union_of_types_is_an_alias() -> None:
+    assert "Cell" not in transpile_source("Cell = str | None\nLIMIT = 3\n")
+
+
+def test_a_submodule_import_is_a_namespace(tmp_path: Path) -> None:
+    emitted = _emit_project(
+        tmp_path,
+        {
+            "app.py": "from pkg import colors\ndef f():\n    return colors.mix(b=1)\n",
+            "pkg/__init__.py": "",
+            "pkg/colors.py": "def mix(a=0, b=0):\n    return a\n",
+        },
+    )
+    js = emitted["app.gen.js"]
+    assert 'import * as colors from "./pkg.colors.gen.js";' in js
+    assert "colors.mix(undefined, 1)" in js
+
+
+def test_a_package_does_not_reexport_what_its_module_does_not_emit(
+    tmp_path: Path,
+) -> None:
+    """A type alias has no JS export, and naming one breaks the whole page."""
+    emitted = _emit_project(
+        tmp_path,
+        {
+            "app.py": (
+                "from pkg import LIMIT, Tone\ndef f(t: Tone):\n    return LIMIT\n"
+            ),
+            "pkg/__init__.py": (
+                "from pkg.models import LIMIT, Tone\n__all__ = ['LIMIT', 'Tone']\n"
+            ),
+            "pkg/models.py": (
+                "from typing import Literal\nTone = Literal['a']\nLIMIT = 3\n"
+            ),
+        },
+    )
+    assert "Tone" not in emitted["pkg.gen.js"]
+    assert "LIMIT" in emitted["pkg.gen.js"]

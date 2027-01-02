@@ -7,20 +7,30 @@ could not split a screen into modules and the typed client
 
 This module walks the entrypoint's own imports, resolves each one to a file
 under the project root, and returns the modules in dependency order so the
-emitter can transcribe each into its own ES module. Only the app's own files are
-followed: an import that resolves to no project file is left alone, and the
+emitter can transcribe each into its own ES module. Only the app's own files and
+``tempestweb.presets`` are followed: any other import is left alone, and the
 emitter refuses it with the diagnostic it always did.
 """
 
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from tempestweb.transpile.errors import TranspileError
+from tempestweb.transpile.signatures import Signature, declared_signatures
 
 __all__: list[str] = ["LocalModule", "absolute_target", "resolve_graph"]
+
+#: The one part of the library compiled from its Python source with the app. The
+#: presets only compose core widgets, so the source is the port: there is no JS
+#: rewrite to drift from it.
+_COMPILED_PACKAGE = "tempestweb.presets"
+
+#: The directory ``tempestweb.presets`` is importable from.
+_LIBRARY_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)
@@ -39,6 +49,10 @@ class LocalModule:
             inside a package is rooted at the package itself, not at its
             parent, so this decides what ``from .x import`` resolves to.
         is_entry: Whether this is the entrypoint the build starts from.
+        signatures: What each top-level function and dataclass accepts, the
+            re-exported ones included.
+        namespaces: Local name → dotted module, for each submodule the module
+            imports whole (``from pkg import submodule``).
     """
 
     name: str
@@ -48,6 +62,8 @@ class LocalModule:
     classes: frozenset[str]
     is_package: bool
     is_entry: bool
+    signatures: Mapping[str, Signature] = field(default_factory=dict)
+    namespaces: Mapping[str, str] = field(default_factory=dict)
 
 
 def _module_name(path: Path, root: Path) -> str:
@@ -61,7 +77,11 @@ def _module_name(path: Path, root: Path) -> str:
         The dotted module name (``api/tasks/service.py`` → ``api.tasks.service``,
         ``api/tasks/__init__.py`` → ``api.tasks``).
     """
-    relative = path.relative_to(root)
+    library = _LIBRARY_ROOT.joinpath(*_COMPILED_PACKAGE.split("."))
+    inside = path.is_relative_to(root)
+    relative = path.relative_to(
+        root if inside or not path.is_relative_to(library) else _LIBRARY_ROOT
+    )
     parts = list(relative.parts)
     if parts[-1] == "__init__.py":
         parts.pop()
@@ -78,17 +98,72 @@ def _resolve_name(name: str, root: Path) -> Path | None:
         root: The project root to resolve against.
 
     Returns:
-        The module file, or None when the project has no such file — in which
-        case the name belongs to a library and the emitter judges it.
+        The module file, or None when neither the project nor the compiled part
+        of the library has one — in which case the emitter judges the name.
     """
-    base = root.joinpath(*name.split("."))
-    module = base.with_suffix(".py")
-    if module.is_file():
-        return module
-    package = base / "__init__.py"
-    if package.is_file():
-        return package
+    if not name:
+        return None
+    roots = [root]
+    if name == _COMPILED_PACKAGE or name.startswith(f"{_COMPILED_PACKAGE}."):
+        roots.append(_LIBRARY_ROOT)
+    for candidate in roots:
+        base = candidate.joinpath(*name.split("."))
+        module = base.with_suffix(".py")
+        if module.is_file():
+            return module
+        package = base / "__init__.py"
+        if package.is_file():
+            return package
     return None
+
+
+def _bound_names(tree: ast.Module) -> frozenset[str]:
+    """Return the names a module binds at top level.
+
+    Args:
+        tree: The parsed module.
+
+    Returns:
+        What ``from module import name`` finds before looking for a submodule.
+    """
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom | ast.Import):
+            names.update(a.asname or a.name for a in node.names)
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
+            names.update(t.id for t in targets if isinstance(t, ast.Name))
+    return frozenset(names)
+
+
+def _submodules(node: ast.ImportFrom, target: str, root: Path) -> dict[str, str]:
+    """Return the names an import binds to a whole submodule.
+
+    Args:
+        node: The import node.
+        target: The absolute dotted module the import names.
+        root: The project root to resolve against.
+
+    Returns:
+        Local name → dotted submodule, empty when the import takes only names the
+        package itself binds.
+    """
+    package = _resolve_name(target, root)
+    if package is None or package.name != "__init__.py":
+        return {}
+    bound: frozenset[str] | None = None
+    found: dict[str, str] = {}
+    for alias in node.names:
+        dotted = f"{target}.{alias.name}"
+        if _resolve_name(dotted, root) is None:
+            continue
+        if bound is None:
+            bound = _bound_names(ast.parse(package.read_text(encoding="utf-8")))
+        if alias.name not in bound:
+            found[alias.asname or alias.name] = dotted
+    return found
 
 
 def absolute_target(
@@ -167,6 +242,7 @@ def _read(path: Path, root: Path) -> LocalModule:
         classes=_declared_classes(tree),
         is_package=path.name == "__init__.py",
         is_entry=False,
+        signatures=declared_signatures(tree),
     )
 
 
@@ -217,11 +293,20 @@ def resolve_graph(entry: Path, root: Path) -> list[LocalModule]:
                 path.name,
             )
         stack.append(module.name)
+        namespaces: dict[str, str] = {}
         for node in module.tree.body:
             if not isinstance(node, ast.ImportFrom):
                 continue
             target = absolute_target(node, module.name, is_package=module.is_package)
             if not target:
+                continue
+            submodules = _submodules(node, target, root)
+            namespaces.update(submodules)
+            for dotted in submodules.values():
+                submodule = _resolve_name(dotted, root)
+                if submodule is not None:
+                    walk(submodule, False)
+            if len(submodules) == len(node.names):
                 continue
             resolved = _resolve_name(target, root)
             if resolved is None:
@@ -238,6 +323,8 @@ def resolve_graph(entry: Path, root: Path) -> list[LocalModule]:
                 classes=module.classes,
                 is_package=module.is_package,
                 is_entry=is_entry,
+                signatures=module.signatures,
+                namespaces=namespaces,
             )
         )
 
@@ -262,9 +349,11 @@ def _propagate_reexports(ordered: list[LocalModule]) -> list[LocalModule]:
         imports from a module earlier in the order.
     """
     known: dict[str, frozenset[str]] = {}
+    signatures: dict[str, Mapping[str, Signature]] = {}
     widened: list[LocalModule] = []
     for module in ordered:
         classes = set(module.classes)
+        accepted: dict[str, Signature] = {}
         for node in module.tree.body:
             if not isinstance(node, ast.ImportFrom):
                 continue
@@ -275,7 +364,12 @@ def _propagate_reexports(ordered: list[LocalModule]) -> list[LocalModule]:
             for alias in node.names:
                 if alias.name in exported:
                     classes.add(alias.asname or alias.name)
+                signature = signatures[target].get(alias.name)
+                if signature is not None:
+                    accepted[alias.asname or alias.name] = signature
+        accepted.update(module.signatures)
         known[module.name] = frozenset(classes)
+        signatures[module.name] = accepted
         widened.append(
             LocalModule(
                 name=module.name,
@@ -285,6 +379,8 @@ def _propagate_reexports(ordered: list[LocalModule]) -> list[LocalModule]:
                 classes=frozenset(classes),
                 is_package=module.is_package,
                 is_entry=module.is_entry,
+                signatures=accepted,
+                namespaces=module.namespaces,
             )
         )
     return widened

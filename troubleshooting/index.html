@@ -5165,18 +5165,17 @@ a linha exata. Os mais frequentes:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>function decorators are not supported
 </span></code></pre></div>
 <p>E o que mais aparece ao portar um app já pronto:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>is not supported (only tempest_core, `tempestweb.components` and `tempestweb.native`)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>is not supported (only tempest_core, `tempestweb.components`, `tempestweb.presets` and `tempestweb.native`)
 </span></code></pre></div>
-<p>O Modo C enxerga <code>tempest_core</code>, <code>tempestweb.components</code> e <code>tempestweb.native</code>
-— este último nas três formas: <code>from tempestweb import native</code>,
+<p>O Modo C enxerga <code>tempest_core</code>, <code>tempestweb.components</code>, <code>tempestweb.presets</code> e
+<code>tempestweb.native</code> — este último nas três formas: <code>from tempestweb import native</code>,
 <code>from tempestweb.native import storage</code> e
 <code>from tempestweb.native.geolocation import get_position</code>. Já <code>import
 tempestweb.native</code> não: a mensagem diz qual forma escrever no lugar.
 Import de stdlib <strong>só de anotação</strong> (<code>collections.abc</code>, <code>typing</code>) também passa: o
 nome existe para o type-checker e não custa import nenhum no JS — mas usá-lo como
 <strong>valor</strong> é erro (<code>'Any' is a type-only name</code>), porque nada o importaria.</p>
-<p>Fora dessa lista, <code>tempestweb.presets</code> e <code>tempestweb.observability</code> não são
-alcançáveis: telas montadas com presets rodam nos Modos A e B, não em C.</p>
+<p>Fora dessa lista, <code>tempestweb.observability</code> não é alcançável.</p>
 <p>Capacidade nativa que o Modo C não tem em processo (<code>camera</code>) é recusada
 dizendo <strong>qual modo a tem</strong>:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>`camera` is not served in Mode C: the facade in `native.js` has no `camera`,

@@ -5635,6 +5635,17 @@ rule) and by a sweep over <strong>every</strong> builder in
 <li><strong><code>from tempestweb.components import …</code>:</strong> the import the
   <a href="../../tutorial/components/">components tutorial</a> teaches, routed to the same
   served names. A name the client lacks is refused <strong>by name</strong>, not by module.</li>
+<li><strong><code>from tempestweb.presets import …</code>:</strong> the <a href="../../tutorial/presets/">ready-made screens</a>
+  are compiled from their own Python, together with the app.</li>
+<li><strong>arguments in the right parameter:</strong> <code>f(c=5)</code>, <code>Point(1, 2)</code> and keyword-only
+  parameters (<code>def f(a, *, d)</code>) land where Python puts them, across the app's modules.
+  A call Python would refuse stops the build. A method (<code>service.create(name="x")</code>) is
+  not checked yet: pass its arguments by position.</li>
+<li><strong>submodule:</strong> <code>from package import module</code>, then <code>module.function()</code>.</li>
+<li><strong><code>isinstance</code></strong> with <code>str</code>, <code>bool</code>, <code>list</code>, <code>dict</code> or one of the app's dataclasses;
+  <strong><code>next((x for x in xs if …), default)</code></strong>, <code>xs.extend(ys)</code> and <code>print(...)</code>.</li>
+<li><strong>background task:</strong> <code>asyncio.create_task(…)</code> and <code>asyncio.ensure_future(…)</code>. What
+  comes back is a Promise, with no <code>.cancel()</code>.</li>
 <li><strong><code>[a, *rest]</code></strong> (the "new list without mutating" idiom), <strong>destructured
   targets</strong> (<code>for i, (q, a) in enumerate(pairs)</code>), <strong><code>is</code> / <code>is not</code></strong>
   (against <code>None</code> it emits <code>== null</code>, the right answer for a field never

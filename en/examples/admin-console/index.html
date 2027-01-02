@@ -4469,16 +4469,14 @@ app: you can pass a widget of your own as a <code>Section</code>'s <code>body</c
 is the same JS client in both cases.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Presets do not reach Mode C yet</p>
-<p>The transpiler only accepts imports from <code>tempest_core</code> and
-<code>tempestweb.native</code>. A <code>build --mode transpile</code> of this example stops right
-there, with the exact line:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tempestweb build: transpile failed: app.py:23: import from
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>&#39;tempestweb.presets&#39; is not supported (only tempest_core and `tempestweb.native`)
+<p class="admonition-title">This example does not reach Mode C yet</p>
+<p>The presets do, since 0.144.0. What is missing here is the chart: Mode C has no
+<code>LineChart</code>, and a <code>build --mode transpile</code> stops at its line:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tempestweb build: transpile failed: app.py:120: `LineChart` is not available
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>in Mode C (the transpile client exports no such name)
 </span></code></pre></div>
-<p>That is why the gallery badge is <strong>[A/B]</strong> and not [A/B/C]. If the screen has
-to be a static bundle, build it from core widgets — that is what the
-<a href="../transpile-tour/">Mode C tour</a> shows.</p>
+<p>That is why the gallery badge is <strong>[A/B]</strong> and not [A/B/C]. The
+<a href="../transpile-tour/">Mode C tour</a> shows an app that does.</p>
 </div>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>tempestweb

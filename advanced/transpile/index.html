@@ -5629,6 +5629,17 @@ regra) e por um sweep sobre <strong>todos</strong> os builders em
   <a href="../../tutorial/components/">tutorial de componentes</a> ensina, e roteia para
   os mesmos nomes servidos. Nome que o cliente não tem é recusado <strong>pelo
   nome</strong>, não pelo módulo.</li>
+<li><strong><code>from tempestweb.presets import …</code>:</strong> as <a href="../../tutorial/presets/">telas prontas</a>
+  são compiladas do próprio Python, junto com o app.</li>
+<li><strong>argumento no parâmetro certo:</strong> <code>f(c=5)</code>, <code>Ponto(1, 2)</code> e parâmetro só por nome
+  (<code>def f(a, *, d)</code>) chegam onde o Python os põe, entre módulos do app. Chamada que o
+  Python recusaria para o build. Método (<code>servico.criar(nome="x")</code>) ainda não é
+  conferido: passe os argumentos por posição.</li>
+<li><strong>submódulo:</strong> <code>from pacote import modulo</code> e depois <code>modulo.funcao()</code>.</li>
+<li><strong><code>isinstance</code></strong> com <code>str</code>, <code>bool</code>, <code>list</code>, <code>dict</code> ou dataclass do app;
+  <strong><code>next((x for x in xs if …), padrao)</code></strong>, <code>xs.extend(ys)</code> e <code>print(...)</code>.</li>
+<li><strong>tarefa em segundo plano:</strong> <code>asyncio.create_task(…)</code> e <code>asyncio.ensure_future(…)</code>.
+  O que volta é uma Promise, sem <code>.cancel()</code>.</li>
 <li><strong><code>[a, *rest]</code></strong> (o idioma de "nova lista sem mutar"), <strong>alvo destructurado</strong>
   (<code>for i, (q, a) in enumerate(pairs)</code>), <strong><code>is</code> / <code>is not</code></strong> (contra <code>None</code>
   vira <code>== null</code>, que responde certo para campo nunca atribuído) e

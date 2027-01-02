@@ -4691,18 +4691,17 @@ instead</strong> (<code>datetime</code> → format it in your state and pass the
 <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>function decorators are not supported
 </span></code></pre></div>
 <p>And the one you meet most when porting an existing app:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>is not supported (only tempest_core, `tempestweb.components` and `tempestweb.native`)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>is not supported (only tempest_core, `tempestweb.components`, `tempestweb.presets` and `tempestweb.native`)
 </span></code></pre></div>
-<p>Mode C sees <code>tempest_core</code>, <code>tempestweb.components</code> and <code>tempestweb.native</code>
-— the last one in all three forms: <code>from tempestweb import native</code>,
+<p>Mode C sees <code>tempest_core</code>, <code>tempestweb.components</code>, <code>tempestweb.presets</code> and
+<code>tempestweb.native</code> — the last one in all three forms: <code>from tempestweb import native</code>,
 <code>from tempestweb.native import storage</code> and
 <code>from tempestweb.native.geolocation import get_position</code>. Plain <code>import
 tempestweb.native</code> is not one of them: the message says which form to write.
 Annotation-only stdlib imports (<code>collections.abc</code>, <code>typing</code>) pass too: the name
 exists for the type checker and costs no JS import — but using one as a <strong>value</strong>
 is an error (<code>'Any' is a type-only name</code>), because nothing would import it.</p>
-<p>Outside that list, <code>tempestweb.presets</code> and <code>tempestweb.observability</code> are out of
-reach: screens built from presets run in Modes A and B, not in C.</p>
+<p>Outside that list, <code>tempestweb.observability</code> is not reachable.</p>
 <p>A native capability Mode C does not have in-process (<code>camera</code>) is refused
 saying <strong>which mode has it</strong>:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>`camera` is not served in Mode C: the facade in `native.js` has no `camera`,

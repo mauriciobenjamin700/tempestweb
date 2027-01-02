@@ -4608,17 +4608,14 @@ just the part you care about:</p>
 <li><strong>No dead ends.</strong> Inline <code>Style</code> still wins, tokens rebrand the sheet, and any
   region takes a widget of your own instead.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Modes A and B — presets do not transpile</p>
-<p>The Mode C compiler only accepts imports from <code>tempest_core</code> and
-<code>tempestweb.native</code>. An app that imports <code>tempestweb.presets</code> stops at
-<code>build --mode transpile</code>, with <code>file:line</code>:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>tempestweb build: transpile failed: app.py:23: import from
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>&#39;tempestweb.presets&#39; is not supported (only tempest_core and `tempestweb.native`)
-</span></code></pre></div>
-<p>Presets target internal panels and signed-in apps, where Mode B is the
-natural choice. A public screen that needs a static bundle is still built
-from core widgets.</p>
+<div class="admonition check">
+<p class="admonition-title">They work in all three modes</p>
+<p>Since 0.144.0 Mode C serves the presets too: <code>tempestweb build --mode transpile</code> compiles
+their Python together with your app. There is no second version in JS to grow apart, and
+<code>tests/transpile/test_presets.py</code> compares the emitted tree with the core's, in light and
+dark.</p>
+<p>A widget you put <strong>inside</strong> a preset still has to exist in Mode C. <code>LineChart</code>, for
+example, does not, and the build stops with <code>file:line</code>.</p>
 </div>
 <p>Full example, walked through step by step:
 <a href="../../examples/admin-console/"><strong>Admin Console</strong></a> — the same screens as

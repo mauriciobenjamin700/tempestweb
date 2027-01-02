@@ -4468,15 +4468,14 @@ WebSocket). A responsividade vem de <code>client/layouts.js</code>, que é o mes
 cliente JS nos dois casos.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Presets ainda não vão para o Modo C</p>
-<p>O transpilador só aceita imports de <code>tempest_core</code> e <code>tempestweb.native</code>.
-Um <code>build --mode transpile</code> deste exemplo para na hora, com a linha exata:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tempestweb build: transpile failed: app.py:23: import from
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>&#39;tempestweb.presets&#39; is not supported (only tempest_core and `tempestweb.native`)
+<p class="admonition-title">Este exemplo ainda não vai para o Modo C</p>
+<p>Os presets vão, desde a 0.144.0. O que falta aqui é o gráfico: o Modo C não tem
+<code>LineChart</code>, e um <code>build --mode transpile</code> para na linha dele:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tempestweb build: transpile failed: app.py:120: `LineChart` is not available
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>in Mode C (the transpile client exports no such name)
 </span></code></pre></div>
-<p>Por isso o selo da galeria é <strong>[A/B]</strong> e não [A/B/C]. Se a tela precisa ser
-um bundle estático, monte-a com widgets do core — é o que o
-<a href="../transpile-tour/">Tour do Modo C</a> mostra.</p>
+<p>Por isso o selo da galeria é <strong>[A/B]</strong> e não [A/B/C]. O
+<a href="../transpile-tour/">Tour do Modo C</a> mostra um app que vai.</p>
 </div>
 <h2 id="pre-requisitos">Pré-requisitos<a class="headerlink" href="#pre-requisitos" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>tempestweb

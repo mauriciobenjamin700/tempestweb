@@ -2074,6 +2074,8 @@ class _Generator:
         if not args and method in ("items", "keys", "values"):
             js = "entries" if method == "items" else method
             return f"Object.{js}({receiver})"
+        if method == "extend" and len(args) == 1:
+            return f"{receiver}.push(...{args[0]})"
         if method == "join" and len(args) == 1:
             return f"{args[0]}.join({receiver})"
         return None

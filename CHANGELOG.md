@@ -6,6 +6,32 @@ versioning.
 
 ## [Unreleased]
 
+## [0.144.0] — 2027-01-02
+
+### Added
+
+- **O Modo C serve `tempestweb.presets` (#238).** `admin_shell`, `list_page`,
+  `data_table`, `auth_page`, `dashboard_page`, `form_page` e os demais são compilados do
+  próprio Python junto com o app, então não existe uma versão em JS para divergir.
+  `tests/transpile/test_presets.py` compara a árvore gerada com a do core, no claro e no
+  escuro.
+- **O compilador do Modo C aceita mais Python:** parâmetro só por nome, import de
+  submódulo, alias de união (`Cell = str | Widget`), `isinstance`, `next` com padrão
+  sobre um gerador, `frozenset`, `list.extend`, `print`, `asyncio.create_task` e
+  `asyncio.ensure_future`. `NativeError` também é importável de
+  `tempestweb.native.dispatch` (#237).
+
+### Fixed
+
+- **Argumento chegava ao parâmetro errado no Modo C, sem erro.** `f(b=1)` preenchia o
+  primeiro parâmetro com um objeto, e `Servico("https://...")` perdia o valor, porque o
+  construtor lê os campos por nome. Agora a chamada a função e dataclass do app segue a
+  assinatura declarada, e a que o Python recusaria para o build. Chamada de método ainda
+  não é conferida.
+- **Pacote que reexporta um alias de tipo deixava a página em branco no Modo C:** o JS
+  nomeava um export que o módulo não tinha.
+- **Builtin sem tradução para o build,** em vez de virar `ReferenceError` na página.
+
 ## [0.143.0] — 2026-12-25
 
 ### Added

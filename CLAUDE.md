@@ -188,6 +188,10 @@ Armadilhas já pagas neste repo:
   e o compilador recusa nome fora dele — antes emitia import morto e a página
   ficava em branco, porque `node --check` parseia sem resolver import. Mexeu no
   export de `client/transpile/`? Regenere o manifesto **e** `values.gen.js`.
+- **Preset no Modo C é o próprio Python compilado.** `tempestweb/presets/` entra no
+  grafo de módulos do build (`transpile/graph.py`), então preset novo só usa sintaxe do
+  subset e widget servido, e ganha uma cena em `tests/fixtures/preset_app/scenes.py`.
+  `tests/transpile/test_presets.py` compara com o core e falha se faltar a cena.
 - **Modelo de opção do desenvolvedor recusa kwarg desconhecido; payload do
   browser ignora.** `RetryOptions` é `extra="forbid"` (nome errado é bug e tem
   que doer); `HttpResponse`, `Photo`, `Position` e afins continuam ignorando

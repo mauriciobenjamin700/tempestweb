@@ -1988,3 +1988,36 @@ def test_a_package_does_not_reexport_what_its_module_does_not_emit(
     )
     assert "Tone" not in emitted["pkg.gen.js"]
     assert "LIMIT" in emitted["pkg.gen.js"]
+
+
+@pytest.mark.parametrize(
+    ("python", "js"),
+    [
+        ("next((x for x in v if x), None)", "[0] ?? null)"),
+        ("isinstance(v, dict)", "v?.constructor === Object"),
+        ("frozenset(v)", "new Set(v)"),
+        ("print(v)", "console.log(v)"),
+        ("v.extend([1])", "v.push(..."),
+    ],
+)
+def test_python_idioms_reach_their_js_form(python: str, js: str) -> None:
+    assert js in transpile_source(f"def f(v):\n    return {python}\n")
+
+
+def test_a_background_task_is_the_started_coroutine() -> None:
+    js = transpile_source(
+        "import asyncio\n"
+        "async def poll():\n    return 1\n"
+        "def f():\n    asyncio.ensure_future(poll())\n"
+    )
+    assert "Promise.resolve(poll())" in js
+
+
+def test_native_error_is_importable_from_where_it_is_declared() -> None:
+    js = transpile_source(
+        "from tempestweb.native.dispatch import NativeError\n"
+        "def f():\n"
+        "    try:\n        return 1\n"
+        "    except NativeError:\n        return 2\n"
+    )
+    assert '"NativeError"' in js

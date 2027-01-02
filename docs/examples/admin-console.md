@@ -45,18 +45,17 @@ Neste tutorial você vai aprender a:
     WebSocket). A responsividade vem de `client/layouts.js`, que é o mesmo
     cliente JS nos dois casos.
 
-!!! warning "Presets ainda não vão para o Modo C"
-    O transpilador só aceita imports de `tempest_core` e `tempestweb.native`.
-    Um `build --mode transpile` deste exemplo para na hora, com a linha exata:
+!!! warning "Este exemplo ainda não vai para o Modo C"
+    Os presets vão, desde a 0.144.0. O que falta aqui é o gráfico: o Modo C não tem
+    `LineChart`, e um `build --mode transpile` para na linha dele:
 
     ```text
-    tempestweb build: transpile failed: app.py:23: import from
-    'tempestweb.presets' is not supported (only tempest_core and `tempestweb.native`)
+    tempestweb build: transpile failed: app.py:120: `LineChart` is not available
+    in Mode C (the transpile client exports no such name)
     ```
 
-    Por isso o selo da galeria é **[A/B]** e não [A/B/C]. Se a tela precisa ser
-    um bundle estático, monte-a com widgets do core — é o que o
-    [Tour do Modo C](transpile-tour.md) mostra.
+    Por isso o selo da galeria é **[A/B]** e não [A/B/C]. O
+    [Tour do Modo C](transpile-tour.md) mostra um app que vai.
 
 ## Pré-requisitos
 

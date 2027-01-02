@@ -968,6 +968,17 @@ no espírito do `mypy --strict`.
       [tutorial de componentes](../tutorial/components.md) ensina, e roteia para
       os mesmos nomes servidos. Nome que o cliente não tem é recusado **pelo
       nome**, não pelo módulo.
+    - **`from tempestweb.presets import …`:** as [telas prontas](../tutorial/presets.md)
+      são compiladas do próprio Python, junto com o app.
+    - **argumento no parâmetro certo:** `f(c=5)`, `Ponto(1, 2)` e parâmetro só por nome
+      (`def f(a, *, d)`) chegam onde o Python os põe, entre módulos do app. Chamada que o
+      Python recusaria para o build. Método (`servico.criar(nome="x")`) ainda não é
+      conferido: passe os argumentos por posição.
+    - **submódulo:** `from pacote import modulo` e depois `modulo.funcao()`.
+    - **`isinstance`** com `str`, `bool`, `list`, `dict` ou dataclass do app;
+      **`next((x for x in xs if …), padrao)`**, `xs.extend(ys)` e `print(...)`.
+    - **tarefa em segundo plano:** `asyncio.create_task(…)` e `asyncio.ensure_future(…)`.
+      O que volta é uma Promise, sem `.cancel()`.
     - **`[a, *rest]`** (o idioma de "nova lista sem mutar"), **alvo destructurado**
       (`for i, (q, a) in enumerate(pairs)`), **`is` / `is not`** (contra `None`
       vira `== null`, que responde certo para campo nunca atribuído) e

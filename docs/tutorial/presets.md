@@ -253,19 +253,14 @@ admin_shell(
 - **Nada de beco sem saída.** Inline `Style` ainda ganha, tokens rebrandeiam a
   folha, e qualquer região aceita um widget seu no lugar.
 
-!!! warning "Modos A e B — presets não transpilam"
-    O compilador do Modo C só aceita imports de `tempest_core` e
-    `tempestweb.native`. Um app que importe `tempestweb.presets` para no
-    `build --mode transpile`, com `file:line`:
+!!! check "Valem nos três modos"
+    Desde a 0.144.0 o Modo C também serve os presets: `tempestweb build --mode transpile`
+    compila o Python deles junto com o seu app. Não há uma segunda versão em JS para ficar
+    diferente, e `tests/transpile/test_presets.py` compara a árvore gerada com a do core, no
+    claro e no escuro.
 
-    ```text
-    tempestweb build: transpile failed: app.py:23: import from
-    'tempestweb.presets' is not supported (only tempest_core and `tempestweb.native`)
-    ```
-
-    Presets são para painel interno e app logado, onde o Modo B é a escolha
-    natural. Tela pública que precisa de bundle estático continua sendo montada
-    com widgets do core.
+    Um widget que você põe **dentro** do preset ainda precisa existir no Modo C. O
+    `LineChart`, por exemplo, não existe, e o build para com `arquivo:linha`.
 
 Exemplo completo, comentado passo a passo:
 [**Console Administrativo**](../examples/admin-console.md) — as mesmas telas do

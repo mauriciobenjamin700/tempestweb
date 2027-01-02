@@ -972,6 +972,17 @@ spirit of `mypy --strict`.
     - **`from tempestweb.components import …`:** the import the
       [components tutorial](../tutorial/components.md) teaches, routed to the same
       served names. A name the client lacks is refused **by name**, not by module.
+    - **`from tempestweb.presets import …`:** the [ready-made screens](../tutorial/presets.md)
+      are compiled from their own Python, together with the app.
+    - **arguments in the right parameter:** `f(c=5)`, `Point(1, 2)` and keyword-only
+      parameters (`def f(a, *, d)`) land where Python puts them, across the app's modules.
+      A call Python would refuse stops the build. A method (`service.create(name="x")`) is
+      not checked yet: pass its arguments by position.
+    - **submodule:** `from package import module`, then `module.function()`.
+    - **`isinstance`** with `str`, `bool`, `list`, `dict` or one of the app's dataclasses;
+      **`next((x for x in xs if …), default)`**, `xs.extend(ys)` and `print(...)`.
+    - **background task:** `asyncio.create_task(…)` and `asyncio.ensure_future(…)`. What
+      comes back is a Promise, with no `.cancel()`.
     - **`[a, *rest]`** (the "new list without mutating" idiom), **destructured
       targets** (`for i, (q, a) in enumerate(pairs)`), **`is` / `is not`**
       (against `None` it emits `== null`, the right answer for a field never

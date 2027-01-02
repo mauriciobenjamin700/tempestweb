@@ -44,19 +44,17 @@ In this tutorial you will learn to:
     (FastAPI + WebSocket). Responsiveness comes from `client/layouts.js`, which
     is the same JS client in both cases.
 
-!!! warning "Presets do not reach Mode C yet"
-    The transpiler only accepts imports from `tempest_core` and
-    `tempestweb.native`. A `build --mode transpile` of this example stops right
-    there, with the exact line:
+!!! warning "This example does not reach Mode C yet"
+    The presets do, since 0.144.0. What is missing here is the chart: Mode C has no
+    `LineChart`, and a `build --mode transpile` stops at its line:
 
     ```text
-    tempestweb build: transpile failed: app.py:23: import from
-    'tempestweb.presets' is not supported (only tempest_core and `tempestweb.native`)
+    tempestweb build: transpile failed: app.py:120: `LineChart` is not available
+    in Mode C (the transpile client exports no such name)
     ```
 
-    That is why the gallery badge is **[A/B]** and not [A/B/C]. If the screen has
-    to be a static bundle, build it from core widgets — that is what the
-    [Mode C tour](transpile-tour.md) shows.
+    That is why the gallery badge is **[A/B]** and not [A/B/C]. The
+    [Mode C tour](transpile-tour.md) shows an app that does.
 
 ## Prerequisites
 

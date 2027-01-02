@@ -184,11 +184,11 @@ function decorators are not supported
 E o que mais aparece ao portar um app já pronto:
 
 ```text
-is not supported (only tempest_core, `tempestweb.components` and `tempestweb.native`)
+is not supported (only tempest_core, `tempestweb.components`, `tempestweb.presets` and `tempestweb.native`)
 ```
 
-O Modo C enxerga `tempest_core`, `tempestweb.components` e `tempestweb.native`
-— este último nas três formas: `from tempestweb import native`,
+O Modo C enxerga `tempest_core`, `tempestweb.components`, `tempestweb.presets` e
+`tempestweb.native` — este último nas três formas: `from tempestweb import native`,
 `from tempestweb.native import storage` e
 `from tempestweb.native.geolocation import get_position`. Já `import
 tempestweb.native` não: a mensagem diz qual forma escrever no lugar.
@@ -196,8 +196,7 @@ Import de stdlib **só de anotação** (`collections.abc`, `typing`) também pas
 nome existe para o type-checker e não custa import nenhum no JS — mas usá-lo como
 **valor** é erro (`'Any' is a type-only name`), porque nada o importaria.
 
-Fora dessa lista, `tempestweb.presets` e `tempestweb.observability` não são
-alcançáveis: telas montadas com presets rodam nos Modos A e B, não em C.
+Fora dessa lista, `tempestweb.observability` não é alcançável.
 
 Capacidade nativa que o Modo C não tem em processo (`camera`) é recusada
 dizendo **qual modo a tem**:

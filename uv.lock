@@ -2416,7 +2416,7 @@ wheels = [
 
 [[package]]
 name = "tempestweb"
-version = "0.143.0"
+version = "0.144.0"
 source = { editable = "." }
 dependencies = [
     { name = "tempest-core" },
